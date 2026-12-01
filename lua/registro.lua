@@ -63,6 +63,12 @@ return {
         "Haskell", -- compilador completo, Hindley-Milner total
         "OCaml",   -- porte do verificador, 23/23 byte a byte
         "F#",      -- porte do verificador, 23/23, 496 linhas
+        "Standard ML", -- porte do verificador, 23/23, 497 linhas. Fecha a
+                   -- familia ML: os QUATRO dialetos ficam dentro de 29 linhas
+                   -- um do outro (SML 497, F# 496, Haskell 494, OCaml 468),
+                   -- e os tres primeiros dentro de TRES. `op` e palavra
+                   -- RESERVADA em SML, e foi a unica coisa que impediu o
+                   -- arquivo de compilar
         "Prolog",  -- porte do verificador, 23/23, 338 linhas -- e a
                    -- expectativa REFUTADA: o `=/2` nao faz teste de
                    -- ocorrencia, e `unify_with_occurs_check/2` nao e o
