@@ -169,7 +169,35 @@ return {
       --
       -- Faltam Scala/Spark, Mojo, Wolfram e SAS.
     },
-    P06 = { nome = "gpu-arena",     itens_no_plano = 9,  planejadas = 8,  feitas = {} },
+    P06 = {
+      nome = "gpu-arena",
+      itens_no_plano = 9,
+      planejadas = 8,  -- as 7 APIs de GPU mais o host em C
+      feitas = {
+        "OpenCL",  -- kernel.cl: o UNICO que executa nesta maquina, via POCL na
+                   -- CPU. Erro relativo de 2,53e-12 contra a referencia em C,
+                   -- com tolerancia de 1e-5 DERIVADA dos 4 ulp que o OpenCL
+                   -- garante para `sin` -- sete ordens de folga
+        "GLSL",    -- kernel.comp: compilado para SPIR-V. 10 Load / 3 Store
+        "HLSL",    -- kernel.hlsl: o MESMO calculo, 3 Load / 1 Store. A
+                   -- sequencia aritmetica e IDENTICA (Sin>Cos>FMul>FMul>FAdd)
+                   -- e o movimento de dados difere -- medido e NAO exigido,
+                   -- porque exigi-lo reprovaria dois modulos corretos
+        "C",       -- referencia.c (a referencia, com sinf) e host_opencl.c (o
+                   -- host, com todo retorno verificado); tambem conta no P01
+      },
+      -- Falta WGSL, via `naga` (crate Rust) -- nao depende de hardware.
+      --
+      -- CUDA, Triton e Metal estao BLOQUEADAS POR HARDWARE: as duas primeiras
+      -- exigem GPU NVIDIA, a terceira exige macOS. NAO sao "a fazer" --
+      -- nenhuma depende de mais trabalho meu, e a suite declara isso em toda
+      -- execucao. Se o nvcc aparecer, o CUDA entra como
+      -- compilado-nao-executado, nunca na mesma tabela de quem executou.
+      --
+      -- O p06 era scaffold VAZIO antes de 2026-12-02. A suite tem 7
+      -- verificacoes em TRES niveis que nao se misturam: executado (compara
+      -- NUMERO), compilado (compara CODIGO) e bloqueado (DECLARA a ausencia).
+    },
     P07 = { nome = "engine",        itens_no_plano = 7,  planejadas = 6,  feitas = {} },
     P08 = { nome = "tri-mobile",    itens_no_plano = 5,  planejadas = 5,  feitas = {} },
     P09 = { nome = "silicon",       itens_no_plano = 10, planejadas = 8,  feitas = {} },
