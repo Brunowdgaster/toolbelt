@@ -201,7 +201,29 @@ return {
       -- que eu fui buscar nele. O job separado existe pelo tempo do download,
       -- nao pelo espaco.
     },
-    P11 = { nome = "chain",         itens_no_plano = 6,  planejadas = 6,  feitas = {} },
+    P11 = {
+      nome = "chain",
+      itens_no_plano = 6,
+      planejadas = 5,  -- o 6o item do plano e o harness diferencial, nao uma
+                       -- linguagem: ele e Python, que ja conta no P05 e P10.
+      feitas = {
+        "Solidity", -- Cofre.sol: a referencia, e o guarda de reentrancia
+                    -- escrito a MAO -- tres linhas de `modifier` que o cofre
+                    -- sem elas deixa drenar 3 ETH que nao sao do atacante
+        "Vyper",    -- cofre.vy: 36% MENOS bytecode (1278 contra 2010), e NAO
+                    -- TEM `/` para inteiros. O operador e `//`, do Python, com
+                    -- a semantica da EVM: -7 // 2 da -3 aqui e -4 em Python,
+                    -- e nada avisa. `@nonreentrant` e uma decoracao onde o
+                    -- Solidity precisa de tres linhas.
+      },
+      -- Faltam Move, Cairo e Rust-para-VM-nao-EVM. Nenhum depende de cadastro:
+      -- scarb (Cairo) e os CLIs de Move e Solana sao downloads publicos.
+      --
+      -- O p11 era scaffold VAZIO antes de 2026-12-01. A suite tem 14 casos
+      -- dirigidos, 200 sequencias de fuzzing semeado (2000 no CI, com outra
+      -- semente) e DUAS divergencias exigidas: o Vyper tem de recusar laco
+      -- ilimitado, e o cofre sem guarda tem de ser drenavel.
+    },
 
     P12 = {
       nome = "toolbelt",
