@@ -200,7 +200,33 @@ return {
     },
     P07 = { nome = "engine",        itens_no_plano = 7,  planejadas = 6,  feitas = {} },
     P08 = { nome = "tri-mobile",    itens_no_plano = 5,  planejadas = 5,  feitas = {} },
-    P09 = { nome = "silicon",       itens_no_plano = 10, planejadas = 8,  feitas = {} },
+    P09 = {
+      nome = "silicon",
+      itens_no_plano = 10,
+      planejadas = 8,
+      feitas = {
+        "Verilog",        -- alu.v: `>>>` so e aritmetico com $signed(), sem aviso
+        "SystemVerilog",  -- alu.sv: always_comb EXIGE o que always @(*) so sugere
+        "VHDL",           -- alu.vhd: signed/unsigned sao TIPOS, misturar nao compila
+        "C",              -- referencia.c: o espelho, com as mesmas armadilhas de sinal
+      },
+      -- A ALU do RV32I, 4200 casos, QUATRO simulacoes de TRES linguagens: o
+      -- mesmo Verilog passa por Icarus (interpreta) e Verilator (traduz para
+      -- C++). Dois mecanismos independentes concordando dizem que o resultado
+      -- nao depende de um simulador.
+      --
+      -- Python entra na soma do P09? NAO. O `compara.py` roda a ALU de novo
+      -- como terceira opiniao sobre a REFERENCIA, e isso e verificacao, nao
+      -- implementacao -- contar seria inflar. O Python ja conta no P05 e P10.
+      --
+      -- O C conta porque e uma das implementacoes comparadas, nao a cola.
+      --
+      -- O projeto prova EQUIVALENCIA FUNCIONAL por simulacao. Nada foi para
+      -- FPGA, e o README diz isso com todas as letras.
+      --
+      -- E o conjunto prova que DETECTA: `alu_defeituosa.v` tem duas
+      -- armadilhas de proposito, e o passo passa quando a comparacao falha.
+    },
     P10 = {
       nome = "query-lab",
       itens_no_plano = 8,
