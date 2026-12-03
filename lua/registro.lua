@@ -78,6 +78,16 @@ return {
                    -- inteira, e o que se perde e a rede. `var` e `app` sao
                    -- FORMAS DE PADRAO do racket/match, e o sombreamento
                    -- virou um curinga sem nenhum aviso
+        "Scheme",  -- porte do verificador em R7RS, 23/23, 549 linhas -- e a
+                   -- expectativa CORRIGIDA pela decomposicao: eu ia escrever
+                   -- "38% mais verboso porque nao tem match", e 105 das 152
+                   -- linhas extras sao BIBLIOTECA PADRAO (71 de registros
+                   -- contra 15 de struct, 53 de funcoes de lista contra 4
+                   -- requires). O custo do match e ~47 linhas, 12% -- a
+                   -- parte MENOR. E o mesmo arquivo roda em Guile e em MIT
+                   -- Scheme, byte a byte; o MIT cobrou um import errado
+                   -- (`char-whitespace?` esta em `(scheme char)`) que o
+                   -- Guile aceitara em 23/23
         "Common Lisp", -- porte do verificador, 23/23, 415 linhas. A UNICA
                    -- diferenca de desenho em relacao ao Racket e nao ter
                    -- casamento de padrao, e isso custa 18 linhas (4,5%) --
