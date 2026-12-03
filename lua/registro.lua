@@ -30,7 +30,12 @@ return {
     P01 = {
       nome = "metal-vm",
       itens_no_plano = 15,  -- inclui Makefile, CMake, Nix
-      planejadas = 12,
+      -- 13 e ACIMA do plano: o plano pedia 12, e o WebAssembly entrou depois
+      -- porque o plano do P02 pede ".wat escrito a mao" e a VM do P01 e o
+      -- lugar onde isso tem contrato e harness. Contar 13/12 seria rotulo
+      -- correndo na frente do conteudo; o campo diz 13 e o comentario diz por
+      -- que o plano era 12.
+      planejadas = 13,
       feitas = {
         "C",     -- implementacao de referencia: VM + GC + montador
         "Rust",  -- segunda referencia, arena com handles, zero unsafe
@@ -44,7 +49,52 @@ return {
         "Assembly x86-64", -- ports/asm: o SUBCONJUNTO, sem libc, 4/4
         "Assembly ARM64",  -- idem, sob qemu-user: cset em vez de setcc+movzx
         "Assembly RISC-V", -- idem: slt em UMA instrucao, e nenhum flag
+        "WebAssembly",     -- ports/wasm/fvm.wat: 557 linhas de WAT a mao ->
+                           -- 2954 bytes de .wasm, 10/10 na primeira execucao.
+                           --
+                           -- O host em node faz TRES coisas (ler o arquivo,
+                           -- copiar para a memoria linear, escrever a saida).
+                           -- O .wat faz o resto, inclusive conferir o magic,
+                           -- decodificar o cabecalho e FORMATAR os decimais e
+                           -- os arrays. Se o host formatasse, o porte estaria
+                           -- medindo JavaScript.
+                           --
+                           -- O que a linguagem deu: memoria linear
+                           -- little-endian E zerada POR ESPECIFICACAO -- os
+                           -- portes em Assembly ganharam o little-endian do
+                           -- processador, este ganha da especificacao, que
+                           -- valeria num host big-endian tambem.
+                           --
+                           -- O que cobrou: nao existe `switch`. `br_table` e
+                           -- a unica ramificacao de varias vias, e salta para
+                           -- o FIM de um bloco -- entao a ordem dos opcodes
+                           -- fica codificada no ANINHAMENTO, e errar um nivel
+                           -- nao e erro de sintaxe. Rotulo com o numero do
+                           -- opcode e `br_table` com rotulo REPETIDO (os 5
+                           -- aritmeticos e as 6 comparacoes em um tratador
+                           -- cada) baixaram de 33 blocos para 24.
       },
+      -- O DECIMO caso, e os cinco portes que ele reprovou.
+      --
+      -- Contei os mnemonicos dos nove .fasm contra o enum Op: 29 dos 32
+      -- opcodes eram exercitados. SWAP, LE e NE NUNCA foram -- ou seja,
+      -- nenhum dos nove portes tinha essas tres instrucoes verificadas.
+      --
+      -- "Os portes concordam" e "o conjunto exercita o que diz exercitar" sao
+      -- duas afirmacoes diferentes, e so a primeira estava medida.
+      --
+      -- tests/cases/naocobertos.fasm fechou o conjunto, com a saida esperada
+      -- escrita A MAO a partir do ISA e so depois comparada com o C (que
+      -- concordou). Gerar o esperado pelo C mediria concordancia, nao
+      -- correcao.
+      --
+      -- Reprovou CINCO: Nim, Odin, D, V e Ada agrupavam EQ e NE com os
+      -- aritmeticos e chamavam o coercitor para inteiro, que RECUSA array --
+      -- onde o ISA diz que objetos comparam por IDENTIDADE. C, C++, Zig, Rust
+      -- e o porte novo em WebAssembly sempre acertaram.
+      --
+      -- Corrigido nos cinco; os nove portes agora dao 10/10.
+      --
       -- As 12 linguagens do plano estao feitas. Faltam os tres itens de BUILD
       -- (Makefile, CMake, Nix), que o itens_no_plano conta e que nao sao
       -- linguagens de programacao.
@@ -78,6 +128,30 @@ return {
                    -- inteira, e o que se perde e a rede. `var` e `app` sao
                    -- FORMAS DE PADRAO do racket/match, e o sombreamento
                    -- virou um curinga sem nenhum aviso
+        "Coq",     -- proofs/coq/Ocorrencia.v: NAO e um oitavo porte, e um
+                   -- artefato de outro TIPO. Os sete portes implementam o
+                   -- Algoritmo W; este PROVA que o teste de ocorrencia e
+                   -- necessidade logica: se v ocorre propriamente em t,
+                   -- nenhuma substituicao unifica Var v com t.
+                   --
+                   -- `Print Assumptions` respondeu "Closed under the global
+                   -- context" -- lista de axiomas VAZIA. O verifica.sh exige
+                   -- essa linha e falha sem ela, porque compilar NAO e
+                   -- provar: um arquivo com `Admitted` compila e aceita o
+                   -- enunciado sem prova nenhuma.
+                   --
+                   -- A substituicao e funcao TOTAL, nao lista associativa --
+                   -- mais geral, e cobre as que nenhuma lista finita
+                   -- representa.
+                   --
+                   -- E o corolario instanciado fecha o achado do porte em
+                   -- Prolog: `?- t0 = (t0 -> t1).` devolve "sim" onde o Coq
+                   -- prova que nao ha resposta.
+                   --
+                   -- NAO conta Agda: o arquivo esta escrito e NAO foi
+                   -- verificado por compilador nenhum (a instalacao falhou
+                   -- duas vezes). Esta dito no topo do arquivo, no
+                   -- proofs/PROVA.md e na CI, que exige Coq e nao Agda.
         "Scheme",  -- porte do verificador em R7RS, 23/23, 549 linhas -- e a
                    -- expectativa CORRIGIDA pela decomposicao: eu ia escrever
                    -- "38% mais verboso porque nao tem match", e 105 das 152
