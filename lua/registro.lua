@@ -342,6 +342,36 @@ return {
       itens_no_plano = 5,
       planejadas = 5,
       feitas = {
+        "Objective-C",  -- objc/sincroniza.m: o par do Java, o iOS legado.
+                        -- Tambem identico byte a byte nos 8 cenarios.
+                        --
+                        -- Sem Xcode nem Clang da Apple: GCC 15.2.0 com o
+                        -- Foundation do GNUstep 1.31.1. A diferenca para o
+                        -- Objective-C de hoje nao e de VERSAO, e de ERA, e
+                        -- foi medida recurso a recurso com um programa
+                        -- minimo por linha:
+                        --
+                        --   @"literal", @selector, @try      SIM
+                        --   for (id x in colecao)            SIM  (2006)
+                        --   propriedade.ponto                SIM  (2006)
+                        --   @[] @{} @(42)                    NAO  (Clang 2012)
+                        --   colecao[0]                       NAO  (Clang 2012)
+                        --   @autoreleasepool                 NAO
+                        --   blocos ^{ }                      NAO
+                        --
+                        -- O GCC implementou as adicoes de 2006 e nunca os
+                        -- literais nem os blocos da era Clang. Ter MEDIDO
+                        -- isso antes de escrever evitou achar cada limite
+                        -- por tentativa e erro -- a primeira sonda morreu
+                        -- em @autoreleasepool, e o proprio GCC sugeriu
+                        -- NSAutoreleasePool.
+                        --
+                        -- Sem blocos, o comparador de precedencia TEM de ser
+                        -- um metodo do objeto. E como NSMutableDictionary
+                        -- nao tem ordem de insercao, o porte itera sobre as
+                        -- CHAVES ORDENADAS em vez de fingir que tem --
+                        -- ganho acidental: o resultado deixa de depender de
+                        -- ordem nenhuma.
         "Kotlin",  -- kotlin/Sincroniza.kt: o MESMO nucleo, e a saida sai
                    -- identica ao Java byte a byte nos 8 cenarios. Num app
                    -- real essa duplicacao existe de verdade -- o legado em
