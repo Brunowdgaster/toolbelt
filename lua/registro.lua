@@ -342,6 +342,33 @@ return {
       itens_no_plano = 5,
       planejadas = 5,
       feitas = {
+        "Kotlin",  -- kotlin/Sincroniza.kt: o MESMO nucleo, e a saida sai
+                   -- identica ao Java byte a byte nos 8 cenarios. Num app
+                   -- real essa duplicacao existe de verdade -- o legado em
+                   -- Java e o codigo novo em Kotlin convivem -- e "os dois
+                   -- concordam?" e a pergunta que ninguem faz ate perder
+                   -- dados.
+                   --
+                   -- Sondar as duas ANTES de escrever achou uma divergencia
+                   -- real: o trim() do Java remove todo char <= 0x20, de
+                   -- controle inclusive; o do Kotlin usa Char.isWhitespace()
+                   -- e deixa 0x01 passar. Com espaco comum os dois
+                   -- concordam, e "concordam nos dados que temos" e a
+                   -- garantia que este portfolio recusa.
+                   --
+                   -- A correcao foi em TRES lugares e nenhum e comentario: o
+                   -- spec passou a FIXAR a regra <= 0x20; o porte escreve o
+                   -- predicado do Java a mao; e o cenario c08 tem um byte de
+                   -- controle, com uma variante que TEM de divergir.
+                   --
+                   -- A primeira versao dessa prova nao provava nada: o sed
+                   -- que gerou a defeituosa renomeou a PROPRIA funcao
+                   -- auxiliar, e as chamadas seguiam indo para a semantica do
+                   -- Java com outro nome. Ela concordou. Uma mutacao que nao
+                   -- muta devolve um verde que PARECE informacao.
+                   --
+                   -- O kotlinc do apt e 1.3-SNAPSHOT, de 2019, e a restricao
+                   -- e concreta: maxWithOrNull nao existe (entrou no 1.4).
         "Java",  -- java/Sincroniza.java: o nucleo de sincronizacao, que e o
                  -- papel que o plano da a Java -- o MODULO LEGADO, a
                  -- realidade de todo app Android com mais de cinco anos.
