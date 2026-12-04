@@ -347,6 +347,40 @@ return {
         "SystemVerilog",  -- alu.sv: always_comb EXIGE o que always @(*) so sugere
         "VHDL",           -- alu.vhd: signed/unsigned sao TIPOS, misturar nao compila
         "C",              -- referencia.c: o espelho, com as mesmas armadilhas de sinal
+        "Tcl",            -- tcl/equivalencia.tcl: a lingua do ferramental de
+                          -- silicio (Vivado, Quartus, OpenROAD, Yosys), aqui
+                          -- fazendo o que faz na industria: DIRIGINDO a
+                          -- ferramenta.
+                          --
+                          -- E subiu o projeto um nivel: de equivalencia por
+                          -- SIMULACAO (4200 vetores) para PROVA FORMAL por
+                          -- miter + SAT -- 6789 variaveis, 18751 clausulas,
+                          -- cobrindo as 2^68 entradas. A ALU e combinacional,
+                          -- o que torna isso possivel.
+                          --
+                          -- O solver REPROVA a alu_defeituosa.v e exibe a
+                          -- entrada que separa: sel=2 (SLT), `a` positivo e
+                          -- `b` negativo -- exatamente a armadilha que o
+                          -- arquivo documenta. Ninguem escolheu esse vetor.
+                          --
+                          -- DOIS achados do Tcl-no-Yosys:
+                          --
+                          --  1. `prep -top miter` antes do `sat` fazia a
+                          --     prova COLAPSAR para 2 variaveis e 4 clausulas
+                          --     e ainda imprimir SUCCESS. Um miter mal
+                          --     construido daria o mesmo verde. Trocado por
+                          --     `hierarchy`, e o script agora LE o tamanho do
+                          --     problema no log e recusa provas vazias;
+                          --
+                          --  2. ONZE dos doze passes testados do Yosys somem
+                          --     no modo Tcl -- proc, rename, read, eval,
+                          --     trace, exec, history, info, split, select,
+                          --     stat sao built-in do Tcl e ofuscam o passe,
+                          --     sem aviso. So `write` escapa. A forma segura
+                          --     e `yosys <passe>`.
+                          --
+                          -- O VHDL NAO entra na prova: exige o
+                          -- ghdl-yosys-plugin, ausente nesta maquina.
       },
       -- A ALU do RV32I, 4200 casos, QUATRO simulacoes de TRES linguagens: o
       -- mesmo Verilog passa por Icarus (interpreta) e Verilator (traduz para
