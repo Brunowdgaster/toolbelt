@@ -280,7 +280,14 @@ return {
       -- o P05 aparecer como 5/10 enquanto o README dele dizia 7/10 -- e o
       -- README estava certo, porque sao implementacoes reais no repositorio.
       --
-      -- Faltam Scala/Spark, Mojo, Wolfram e SAS.
+      -- Falta UMA: o Spark (sobre a Scala que ja esta feita). Wolfram e SAS
+      -- exigem cadastro (Wolfram Engine e SAS OnDemand) e estao fora.
+      --
+      -- Esta linha dizia "Faltam Scala/Spark, Mojo, Wolfram e SAS" -- com
+      -- Mojo e Scala LISTADOS COMO FEITOS oito linhas acima, no mesmo bloco.
+      -- E o mesmo defeito achado no P13 em 2026-12-03: uma lista de
+      -- pendencias que contradiz a lista de feitos ao lado dela. Ninguem le
+      -- as duas juntas, entao a contradicao sobrevive. Corrigido 2026-12-03.
     },
     P06 = {
       nome = "gpu-arena",
@@ -298,6 +305,24 @@ return {
                    -- porque exigi-lo reprovaria dois modulos corretos
         "C",       -- referencia.c (a referencia, com sinf) e host_opencl.c (o
                    -- host, com todo retorno verificado); tambem conta no P01
+        "WGSL",    -- kernel.wgsl: o terceiro SPIR-V, pelo `naga` (o
+                   -- glslangValidator nao aceita WGSL). Sonda antes de
+                   -- comparar: ele USA GLSL.std.450 Sin, entao a comparacao
+                   -- e legitima.
+                   --
+                   -- E trouxe um QUARTO contrato de precisao, de especie
+                   -- diferente: erro ABSOLUTO <= 2^-11 e so em [-pi, pi],
+                   -- contra os bounds RELATIVOS e sem intervalo do OpenCL
+                   -- (4 ulp) e do CUDA (2 ulp) -- e contra o silencio total
+                   -- do GLSL e do HLSL. Fora do intervalo a especificacao diz
+                   -- "undefined", nao "pior".
+                   --
+                   -- Medido contra os dados: 0 de 1.000.000 fora de [-pi,pi].
+                   -- Cobre 100%, por COINCIDENCIA -- os dados sao anteriores.
+                   --
+                   -- E quitou uma divida: o KERNEL.md listava WGSL como feito
+                   -- desde o primeiro commit (d171db9), com o diretorio
+                   -- inexistente, enquanto o README dizia "a fazer".
       },
       -- Falta WGSL, via `naga` (crate Rust) -- nao depende de hardware.
       --
