@@ -420,8 +420,8 @@ return {
     },
     P13 = {
       nome = "legacy",
-      itens_no_plano = 9,
-      planejadas = 9,
+      itens_no_plano = 10,
+      planejadas = 10,
       feitas = {
         "COBOL",  -- juros.cob: o lote original, e a especificacao executavel
         "C#",     -- Juros.cs: com decimal, identico ao COBOL byte a byte
@@ -432,6 +432,21 @@ return {
                          -- erra 13 das 14 contas, porque la NUMERIC e
                          -- AFINIDADE e nao tipo, e integer/integer trunca.
                          -- Tambem conta no P10; o cobertura.lua desduplica.
+        "REXX",          -- juros.rexx: a linguagem de script do mainframe, e
+                         -- a quinta implementacao identica ao COBOL byte a
+                         -- byte. Decimal de precisao arbitraria NATIVO, mas
+                         -- com `numeric digits` PADRAO de 9 -- menor que os
+                         -- 12 digitos significativos do saldo. O porte
+                         -- declara 25, e a suite PROVA que precisa: gera a
+                         -- mesma implementacao com o padrao e exige que
+                         -- falhe.
+                         --
+                         -- Duas armadilhas de E/S, as duas silenciosas:
+                         -- `lineout 'STDERR'` CRIA um arquivo chamado
+                         -- STDERR (o certo e `<stderr>`), e `PROCEDURE` sem
+                         -- `EXPOSE` esconde as globais -- uma variavel
+                         -- indefinida em REXX vale o PROPRIO NOME, entao a
+                         -- mensagem foi parar num arquivo `ERRO`.
       },
       --
       -- O C# conta: ele existe so aqui, e um comentario antigo afirmava o
@@ -439,7 +454,15 @@ return {
       -- Por isso a conta publicada dizia 45 linguagens distintas quando sao
       -- 46 -- achado por auditoria do CONTEXTO.md em 2026-11-16. O README do
       -- P13 sempre disse "3 das 9"; era este arquivo que estava errado.
-      -- Faltam PL/I, RPG, ABAP e Apex. (Este comentario dizia "Faltam
+      -- Faltam PL/I, RPG, ABAP e Apex.
+      --
+      -- A conta 00000015 (2026-12-03): o FORMATO.md declara o saldo como
+      -- 9(10)V99 e as 14 contas nao passavam de 900.000,00 -- OITO digitos
+      -- significativos. O limite declarado nunca tinha sido exercitado. A
+      -- conta nova tem doze, e achou um defeito no caminho `double` do
+      -- Object Pascal: um `/ 100.0` literal fazia a divisao em SINGLE, e a
+      -- afirmacao central do projeto ("os dois double erram identicamente,
+      -- o defeito e do tipo") era falsa pelo motivo errado. (Este comentario dizia "Faltam
       -- Object Pascal, PL/I, ..." depois que o Object Pascal ja estava em
       -- `feitas` logo acima -- uma lista de pendencias que contradiz a lista
       -- de feitos no MESMO bloco. Corrigido em 2026-12-03.)
