@@ -35,7 +35,7 @@ return {
       -- lugar onde isso tem contrato e harness. Contar 13/12 seria rotulo
       -- correndo na frente do conteudo; o campo diz 13 e o comentario diz por
       -- que o plano era 12.
-      planejadas = 13,
+      planejadas = 14,
       feitas = {
         "C",     -- implementacao de referencia: VM + GC + montador
         "Rust",  -- segunda referencia, arena com handles, zero unsafe
@@ -49,6 +49,35 @@ return {
         "Assembly x86-64", -- ports/asm: o SUBCONJUNTO, sem libc, 4/4
         "Assembly ARM64",  -- idem, sob qemu-user: cset em vez de setcc+movzx
         "Assembly RISC-V", -- idem: slt em UMA instrucao, e nenhum flag
+        "Forth",           -- ports/forth/fvm.fs: 358 linhas de gforth, 11/11.
+                           --
+                           -- Unico porte em que a linguagem anfitria tem a
+                           -- mesma FORMA que a hospedada: a Forge VM e uma
+                           -- maquina de pilha, Forth e uma linguagem de
+                           -- pilha. E a resposta medida e "ajuda menos do
+                           -- que parece": a pilha do Forth NAO pode ser a
+                           -- pilha da VM, porque os valores da VM sao
+                           -- ETIQUETADOS e a pilha do Forth guarda celulas
+                           -- cruas. A pilha da VM e um vetor em memoria,
+                           -- como nos outros nove.
+                           --
+                           -- O que Forth deu foi o DESPACHO: `'` pega o
+                           -- token de execucao, `,` grava numa tabela,
+                           -- `EXECUTE` salta. Computed goto NO PADRAO -- o C
+                           -- precisa de `&&label`, que e extensao do GCC, e
+                           -- e por isso que o p01 mantem um build com
+                           -- `switch`.
+                           --
+                           -- E a SONDA e o achado que vale mais que o porte.
+                           -- Antes da primeira linha, quatro perguntas ao
+                           -- gforth; TRES mudaram o codigo:
+                           --   TRUE vale -1 (todos os bits), nao 1;
+                           --   `/` e `MOD` truncam para BAIXO (-7 2 / = -4)
+                           --     e o C trunca para ZERO (-3) -> SM/REM;
+                           --   locais {: :} nao existem no 0.7.3.
+                           -- Sem a sonda o porte usaria `/`, daria 11/11
+                           -- MESMO ASSIM, e carregaria defeito silencioso:
+                           -- nenhum caso dividia um negativo.
         "WebAssembly",     -- ports/wasm/fvm.wat: 557 linhas de WAT a mao ->
                            -- 2954 bytes de .wasm, 10/10 na primeira execucao.
                            --
@@ -410,8 +439,15 @@ return {
       -- Por isso a conta publicada dizia 45 linguagens distintas quando sao
       -- 46 -- achado por auditoria do CONTEXTO.md em 2026-11-16. O README do
       -- P13 sempre disse "3 das 9"; era este arquivo que estava errado.
-      -- Faltam Object Pascal, PL/I, RPG, ABAP e Apex -- os tres ultimos
-      -- exigem conta gratuita (PUB400, SAP BTP, Salesforce).
+      -- Faltam PL/I, RPG, ABAP e Apex. (Este comentario dizia "Faltam
+      -- Object Pascal, PL/I, ..." depois que o Object Pascal ja estava em
+      -- `feitas` logo acima -- uma lista de pendencias que contradiz a lista
+      -- de feitos no MESMO bloco. Corrigido em 2026-12-03.)
+      --
+      -- RPG, ABAP e Apex exigem conta gratuita (PUB400, SAP BTP,
+      -- Salesforce), e o PL/I espera uma decisao: o Iron Spring PL/I e livre
+      -- e sem cadastro, mas executar o binario recem-baixado foi recusado
+      -- pelo classificador de modo automatico.
     },
     P14 = {
       nome = "first-code",
