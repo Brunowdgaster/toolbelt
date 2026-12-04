@@ -337,7 +337,43 @@ return {
       -- NUMERO), compilado (compara CODIGO) e bloqueado (DECLARA a ausencia).
     },
     P07 = { nome = "engine",        itens_no_plano = 7,  planejadas = 6,  feitas = {} },
-    P08 = { nome = "tri-mobile",    itens_no_plano = 5,  planejadas = 5,  feitas = {} },
+    P08 = {
+      nome = "tri-mobile",
+      itens_no_plano = 5,
+      planejadas = 5,
+      feitas = {
+        "Java",  -- java/Sincroniza.java: o nucleo de sincronizacao, que e o
+                 -- papel que o plano da a Java -- o MODULO LEGADO, a
+                 -- realidade de todo app Android com mais de cinco anos.
+                 --
+                 -- O projeto comeca pelo que custa dados do usuario, e nao
+                 -- pela tela: a juncao de logs offline. Tres niveis que nao
+                 -- se misturam -- resposta certa contra esperado/ DERIVADO
+                 -- DO SPEC a mao, independencia de ordem sobre todas as n!
+                 -- permutacoes mais idempotencia, e a prova de que o
+                 -- verificador REPROVA uma implementacao com defeito.
+                 --
+                 -- A derivacao a mao achou DOIS defeitos de uma vez: a regra
+                 -- da lapide comparava com a precedencia completa em vez de
+                 -- so o relogio (o c03 devolvia a edicao no lugar de
+                 -- APAGADO), e o gerador tinha seq repetido, fazendo o c06
+                 -- perder um evento em silencio.
+                 --
+                 -- E uma promessa MINHA caiu: o spec prometia testar
+                 -- ASSOCIATIVIDADE, que nao e bem-tipada aqui -- a juncao
+                 -- recebe logs e devolve ESTADO, e estado nao e log. Para
+                 -- juncao n-aria a pergunta certa e independencia de ordem.
+                 -- A correcao foi tirar a promessa, nao fingir o teste.
+      },
+      --
+      -- Faltam Kotlin, Swift, Objective-C e Dart. Kotlin (1.3.31) e
+      -- Objective-C (gobjc) ESTAO no apt e nao dependem de cadastro; Swift
+      -- exige baixar o toolchain; Dart ja conta no P04.
+      --
+      -- NADA aqui vai para um aparelho: nao ha SDK do Android nem Xcode
+      -- nesta maquina. A tabela LOC/startup/tamanho que o ROADMAP promete
+      -- esta marcada como NAO CUMPRIDA, e nao como feita.
+    },
     P09 = {
       nome = "silicon",
       itens_no_plano = 10,
