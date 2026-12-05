@@ -886,6 +886,51 @@ return {
       itens_no_plano = 10,
       planejadas = 8,
       feitas = {
+        "Python", -- micropython/alu.py e python/compara.py.
+                  --
+                  -- O ITEM DO PLANO ERA "MicroPython", e ele esta cumprido:
+                  -- o micropython/alu.py roda a ALU inteira no MicroPython
+                  -- 1.26.1, identica a referencia em C nos 5400 casos.
+                  --
+                  -- MAS ESTA REGISTRADO COMO "Python", DE PROPOSITO. O
+                  -- MicroPython nao e outra linguagem: ele IMPLEMENTA a
+                  -- linguagem Python (um subconjunto dela). Registra-lo como
+                  -- "MicroPython" levaria as distintas de 101 para 102 sem
+                  -- que nada de novo tivesse entrado -- exatamente o que a
+                  -- guarda de sufixo-entre-parenteses do cobertura.lua existe
+                  -- para impedir, so por um buraco que ela nao cobre.
+                  --
+                  -- E NAO alarguei a guarda, porque a regra obvia ("um nome
+                  -- termina com outro") daria falso positivo em
+                  -- SystemVerilog/Verilog -- que sao duas linguagens
+                  -- legitimas, as duas DESTE projeto. A propria guarda diz
+                  -- que nao tenta adivinhar sinonimos, e ela esta certa.
+                  --
+                  -- O caso e diferente do Octave, registrado no p05 como
+                  -- distinto com a nota "(dialeto MATLAB)": o Octave e uma
+                  -- linguagem separada compativel com MATLAB, enquanto o
+                  -- MicroPython se propoe a SER Python.
+                  --
+                  -- O ACHADO: o idioma normal do CPython -- acumular numa
+                  -- lista e `join` no fim -- NAO CABE no heap padrao do
+                  -- MicroPython. 5400 casos dao
+                  --
+                  --   MemoryError: memory allocation failed, allocating
+                  --   48600 bytes
+                  --
+                  -- numa maquina com gigabytes livres. A correcao nao foi
+                  -- aumentar o heap (num microcontrolador nao ha
+                  -- `-X heapsize`): foi trocar o idioma para FLUXO, com
+                  -- memoria constante.
+                  --
+                  -- E o eixo que o plano pedia, medido sobre o MESMO arquivo
+                  -- nos dois interpretadores:
+                  --
+                  --   CPython 3.14       10,1 MB RSS   0,07 s   7,2 MB
+                  --   MicroPython 1.26    5,1 MB RSS   0,19 s   0,8 MB
+                  --
+                  -- nove vezes menor, metade da memoria, seis vezes mais
+                  -- lento.
         "Makefile",  -- Makefile + tools/mede_incremental.sh: o BUILD como
                    -- grafo de dependencias, e nao como sequencia.
                    --
