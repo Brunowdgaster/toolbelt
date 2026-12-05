@@ -805,6 +805,45 @@ return {
       itens_no_plano = 5,
       planejadas = 5,
       feitas = {
+        "Dart",  -- dart/sincroniza.dart: o nucleo pela QUINTA vez, e o P08
+                 -- fecha 5/5. Identico ao Java byte a byte nos 8 cenarios na
+                 -- primeira rodada, com as tres propriedades valendo.
+                 --
+                 -- NAO SOBE AS DISTINTAS: o Dart ja conta no P04
+                 -- (ts/.../view.dart). Fechar o P08 move o total por projeto,
+                 -- nao a cobertura de linguagem -- sao eixos diferentes.
+                 --
+                 -- Dart 3.14.0 do repositorio apt OFICIAL do Google. O SDK
+                 -- nao esta no apt do Ubuntu: os pacotes com "dart" no nome
+                 -- de la sao a biblioteca de robotica DART e o Dart Sass.
+                 --
+                 -- O QUE ELE ACRESCENTA: o quarto dado do trim(), e o placar
+                 -- fecha 1 A 3 --
+                 --
+                 --   Java    trim()                            remove  SIM
+                 --   Kotlin  trim()                            remove  nao
+                 --   Swift   trimmingCharacters(.whitespaces)   remove  nao
+                 --   Dart    trim()                            remove  nao
+                 --
+                 -- e isso diz algo sobre o SPEC e nao sobre as linguagens: a
+                 -- regra normativa ("preenchimento e qualquer byte <= 0x20")
+                 -- coincide exatamente com o trim() do JAVA, e tres das
+                 -- quatro discordam dela por omissao. O spec foi escrito
+                 -- contra o comportamento de UMA delas. Quem implementasse
+                 -- "usando a biblioteca" erraria em tres de quatro.
+                 --
+                 -- O QUE ELE NAO ACRESCENTA, medido e rotulado: a String do
+                 -- Dart e UTF-16 como a do Java, entao a armadilha de
+                 -- grapheme cluster do Swift NAO se repete -- "e"+U+0301 da
+                 -- 1 no Swift e 2 no Dart e no Java. E uma concordancia que
+                 -- vem DE GRACA, e dizer isso vale mais que insinuar o
+                 -- contrario.
+                 --
+                 -- E O QUE NAO ESTA AQUI: o plano prometia tamanho de
+                 -- binario, tempo de startup e FIDELIDADE DE UI. Das quatro,
+                 -- uma esta feita -- o nucleo. Nao ha Flutter, widget, APK
+                 -- nem tela, e o ROADMAP marca essa tabela como NAO
+                 -- CUMPRIDA.
         "Swift",  -- swift/Sincroniza.swift: o nucleo pela QUARTA vez, e
                   -- identico ao Java byte a byte nos 8 cenarios na primeira
                   -- rodada, com as tres propriedades valendo.
@@ -928,8 +967,7 @@ return {
                  -- A correcao foi tirar a promessa, nao fingir o teste.
       },
       --
-      -- Falta Dart, e ele nao esta bloqueado: ja conta no P04
-      -- (view.dart), entao fecha-lo aqui nao sobe as distintas.
+      -- Nao falta nenhuma das 5: o P08 esta completo em 2026-12-05.
       --
       -- E A GUARDA DO "Faltam" PEGOU A MINHA PROPRIA OMISSAO, vinte
       -- minutos depois de eu a escrever: esta linha dizia "Faltam Swift
