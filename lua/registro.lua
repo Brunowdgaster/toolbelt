@@ -1019,6 +1019,25 @@ return {
                -- documentasse a flag, menos ela mediria. Quarta mutacao deste
                -- portfolio a medir a guarda em vez do codigo, e a primeira em
                -- que o defeito era o PROPRIO TEXTO EXPLICATIVO.
+               --
+               -- O QUE A CORRECAO REVELOU, e o resultado que justifica a
+               -- ferramenta melhor que os 34 consertos: aplicar
+               -- --no-install-recommends era um risco DECLARADO antes de
+               -- acontecer, com o conserto previsto. Aconteceu em UM dos 15.
+               -- Treze passaram, inclusive o p02 com onze instalacoes e o
+               -- emacs-nox. O p05 caiu com 7 falhas, todas a jusante de "o
+               -- referencial exato falhou".
+               --
+               --     $ apt-cache show maxima | grep Recommends
+               --     Recommends: maxima-share, gnuplot-x11
+               --
+               -- O maxima/exato.mac faz load(stringproc) para ler o CSV, e o
+               -- stringproc mora no maxima-share -- que vinha de carona pelo
+               -- Recommends. A dependencia SEMPRE existiu; o que mudou e que
+               -- agora esta ESCRITA. Depender de um Recommends e depender de
+               -- uma decisao de empacotamento de terceiros que ninguem
+               -- prometeu manter, e quando ela muda o sintoma aponta para o
+               -- MODELO ESTATISTICO e nao para o apt.
         "Perl", -- lint_medicoes.pl: numero publicado sem dispersao ao lado
         "AWK",  -- estatistica.awk: faixa, dispersao e a regra de decisao
         "Lua",  -- cobertura.lua: esta propria conta

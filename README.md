@@ -646,6 +646,42 @@ As três regras, cada uma com o motivo:
 Depois de aplicar: **34 de 34**, em 13 repositórios. Rode
 `./m4/confere.sh` para reauditar.
 
+### O que a correção revelou: uma dependência que existia e não estava escrita
+
+Aplicar `--no-install-recommends` aos 34 lugares era um **risco declarado**:
+pode quebrar um passo que dependia em silêncio de um pacote apenas
+*recomendado*. O risco foi anunciado no commit antes de acontecer, com o
+conserto previsto — nomear o pacote.
+
+**Aconteceu, em 1 dos 15.** Treze passaram, inclusive o P02 com **onze**
+instalações e o `emacs-nox`, e o P08 com o `kotlin`. O P05 caiu com **7
+falhas**, todas a jusante da primeira:
+
+```
+FALHA o referencial exato falhou no caso bem
+FALHA o b0 exato mudou — os dados ou o modelo não são mais os mesmos
+```
+
+A causa:
+
+```console
+$ apt-cache show maxima | grep Recommends
+Recommends: maxima-share, gnuplot-x11
+```
+
+O `maxima/exato.mac` do P05 faz `load(stringproc)` para ler o CSV, e o
+`stringproc` mora no **`maxima-share`**. Ele vinha de carona pelo
+`Recommends`.
+
+**A dependência sempre existiu. O que mudou é que agora está escrita.**
+Depender de um `Recommends` é depender de uma decisão de empacotamento de
+terceiros que ninguém prometeu manter — e quando ela muda, o sintoma aponta
+para o **modelo estatístico**, não para o `apt`.
+
+É o resultado que justifica a ferramenta melhor que os 34 consertos: a
+auditoria não só fechou um risco conhecido, ela **tornou visível uma
+dependência que ninguém tinha escrito em lugar nenhum.**
+
 ### Por que m4, e não um script
 
 O produto é **texto para colar num YAML**, e nenhum dos 15 repositórios pode
