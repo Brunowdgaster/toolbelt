@@ -662,6 +662,78 @@ return {
       itens_no_plano = 7,
       planejadas = 6,
       feitas = {
+        "Lua",   -- lua/sim.lua: a QUARTA implementacao, e o sistema de mods
+                 -- que o plano pede. Byte a byte com o C++ na primeira
+                 -- execucao, nos dois modos.
+                 --
+                 -- ACHADO: `string.format("%d", 3.0)` imprime "3". Um float de
+                 -- valor inteiro SAI IGUAL a um inteiro, entao a saida -- que
+                 -- e o que o cmp deste projeto compara -- nao distingue os
+                 -- dois. Um mod que fizesse `v / 2` em vez de `v // 2`
+                 -- passaria em todo tick de resultado par.
+                 --
+                 -- Mas o Lua 5.4 tem math.type. Das cinco implementacoes, e a
+                 -- UNICA onde o vazamento de float e possivel E detectavel de
+                 -- dentro: C++/C#/GDScript tem tipo estatico, e o inteiro do
+                 -- Python nao tem subtipo. A guarda aborta com codigo 70, e o
+                 -- modo --tipos demonstra que ela dispara.
+                 --
+                 -- E o `//` do Lua e PISO, como o do Python: a divisao
+                 -- truncada tem de ser ESCRITA, entao ele e uma quarta
+                 -- OPINIAO e nao um quarto sotaque.
+        "C#",    -- csharp/Sim.cs: a QUINTA, e a unica que LEVANTA no estouro.
+                 --
+                 -- O que ela NAO traz, dito primeiro: o `/` do C# trunca em
+                 -- direcao a zero igual ao C++, entao Tdiv e UMA BARRA e a
+                 -- concordancia na divisao vem DE GRACA. Mesmo registro do
+                 -- porte em Vala do p01 -- concordancia gratuita nao e
+                 -- evidencia.
+                 --
+                 -- O que ela traz: CheckForOverflowUnderflow. Das cinco,
+                 -- C++/Lua/GDScript dao a volta em silencio e o Python nunca
+                 -- estoura (e por isso tambem nunca avisa). So esta levanta,
+                 -- entao bater byte a byte nos 600 ticks diz MAIS que "o mesmo
+                 -- resultado": diz que nenhuma multiplicacao estourou. O modo
+                 -- --estouro prova que o checked esta ligado.
+        "GLSL",  -- glsl/passo.comp: os passos 1 a 3 de um tick em ponto fixo,
+                 -- nivel COMPILADO (nao ha GPU nem driver Vulkan aqui, e o
+                 -- nivel declarado e o mesmo do p06-gpu-arena).
+                 --
+                 -- A afirmacao verificavel sem GPU e justamente o eixo do
+                 -- projeto: o modulo SPIR-V nao contem UMA instrucao de ponto
+                 -- flutuante. Isso e CONTAGEM no desmontado, e o confere.sh
+                 -- falha se nao for zero -- e falha tambem se o spirv-dis
+                 -- faltar, em vez de pular.
+                 --
+                 -- Usa int64_t atras de GL_ARB_gpu_shader_int64, porque o
+                 -- produto chega a 9,98e10.
+        "HLSL",  -- hlsl/passo.hlsl: o mesmo passo, e o ACHADO -- o HLSL aqui
+                 -- NAO TEM int64_t. Quem o implementa e o DXC, sem pacote
+                 -- livre nesta distribuicao; o frontend de HLSL do
+                 -- glslangValidator nao o conhece:
+                 --
+                 --   RWStructuredBuffer<int64_t> v : register(u0);
+                 --   error at column 26, HLSL parsing failed
+                 --
+                 -- E 32 bits nao bastam. A simulacao foi instrumentada e deu
+                 -- 7.299 pares distintos em mul(): a entre -1.692.064 e
+                 -- 1.692.064, b sempre 1092 ou 58982, produto maximo
+                 -- 99.801.318.848 -- acima do int32 E do uint32. O ESTADO cabe
+                 -- em 32 bits; so o produto nao.
+                 --
+                 -- Entao emula em limbs de 16 bits, e o termo que decide e
+                 -- `al*bl`: chega a 3,87e9, que estoura int32 e CABE em
+                 -- uint32. Por isso a emulacao e em `uint`.
+                 --
+                 -- E ela e VERIFICADA contra int64 nos 7.299 pares reais, na
+                 -- CPU, onde se pode executar: zero divergencias. O script
+                 -- tambem falha se o produto couber em int32, porque ai a
+                 -- emulacao seria complicacao gratuita.
+                 --
+                 -- Os dois shaders fazem 3 dos 4 passos: o passo 4 percorre
+                 -- pares em ordem lexicografica, e invocacoes de shader nao
+                 -- tem ordem entre si. Nao e "dificil de paralelizar" -- e
+                 -- onde paralelismo e determinismo se contradizem.
         "GDScript",  -- gdscript/sim.gd: a MESMA simulacao dentro do Godot
                      -- 3.6.2, headless, e identica ao C++ byte a byte.
                      --
