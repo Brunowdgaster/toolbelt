@@ -350,14 +350,61 @@ return {
     },
     P04 = {
       nome = "webstack",
-      itens_no_plano = 12,
+      itens_no_plano = 13,
       -- 12, e nao 11: o `planejadas` dizia 11 porque o GraphQL era OMITIDO da
       -- lista para nao contar duas vezes com o P10. Agora ele esta listado
       -- (convencao do P03), e o numero acompanha -- senao a validacao do
       -- cobertura.lua reclama de 12 feitas com 11 planejadas, que foi
       -- exatamente o que aconteceu ao corrigir isto.
-      planejadas = 12,
+      planejadas = 13,
       feitas = {
+        "Crystal",  -- crystal/view.cr: o EXPERIMENTO CONTROLADO do projeto.
+                    -- Identico a referencia byte a byte na primeira execucao.
+                    --
+                    -- As outras comparacoes do p04 trocam sintaxe,
+                    -- biblioteca, runtime e tipos DE UMA VEZ: se o PHP
+                    -- divergir do JavaScript, a causa pode ser qualquer uma
+                    -- das quatro. Crystal tem a sintaxe do Ruby quase
+                    -- caractere por caractere, com tipos estaticos e
+                    -- compilacao nativa -- entao view.cr ao lado de view.rb
+                    -- ISOLA o sistema de tipos como unica variavel. E a
+                    -- comparacao que o resto do projeto nao consegue fazer.
+                    --
+                    -- ACHADO: o Integer do Ruby e ILIMITADO, o Int32 do
+                    -- Crystal nao.
+                    --
+                    --     ruby    -e 'a=2_000_000_000; puts a+a' -> 4000000000
+                    --     crystal -e 'a=2_000_000_000; puts a+a' -> OverflowError
+                    --
+                    -- Int32::MAX = 2147483647, que em CENTAVOS da
+                    -- R$ 21.474.836,47. Um orcamento acima disso funciona em
+                    -- Ruby e estoura em Crystal.
+                    --
+                    -- E o mesmo na leitura do JSON:
+                    --     ...["n"].as_i    -> OverflowError para 9e9
+                    --     ...["n"].as_i64  -> 9000000000
+                    -- O as_i NAO e "pegar o inteiro": e "pegar como Int32", e
+                    -- falha num valor que o JSON representa sem problema.
+                    --
+                    -- A escolha de Int64 e PROVADA e nao afirmada: o
+                    -- crystal/limite_inteiro.sh gera um mutante que troca
+                    -- Int64->Int32 e as_i64->as_i SO NAS LINHAS DE CODIGO --
+                    -- nunca nos comentarios, que e onde uma mutacao mediria a
+                    -- prosa. Erro cometido neste mesmo portfolio, no item do
+                    -- m4, e evitado aqui de proposito.
+                    --
+                    -- O Crystal LEVANTA em vez de dar a volta. Entre as tres
+                    -- respostas ao estouro -- promover (Ruby), levantar
+                    -- (Crystal), dar a volta (C) -- a unica indefensavel e a
+                    -- terceira, e nenhuma deste par a escolhe.
+                    --
+                    -- E O QUE O COMPILADOR RECUSA DO CODIGO RUBY: o idioma
+                    -- `(h[k] || 0)` existe porque no Ruby chave ausente
+                    -- devolve nil. No Crystal h["ausente"] LEVANTA KeyError,
+                    -- e o `|| 0` nunca seria alcancado. A traducao certa e
+                    -- fetch(k, 0_i64). E o padrao do porte inteiro: o Crystal
+                    -- nao recusa o Ruby por ser diferente, recusa os lugares
+                    -- onde o Ruby dependia de nil como valor de DADO.
         "JavaScript",   -- js/view.js: a referencia, sem transpilacao
         "TypeScript",   -- ts/view.ts: e os 4 bugs que o tsc recusa, com codigo
         "CoffeeScript", -- coffee/view.coffee: o arquivo arqueologico, que roda
