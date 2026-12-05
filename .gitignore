@@ -11,3 +11,10 @@ nix/result-*
 # AutoHotkey portatil, se extraido aqui
 ahk/AutoHotkey*.exe
 ahk/*.zip
+
+# O build/repos.txt e INTERMEDIARIO: o m4/confere.sh o escreve (linha 183) e
+# o rele na mesma execucao (linhas 220-232). Estava versionado, e por isso o
+# `git status` ficava sujo depois de cada rodada da suite -- modificacao
+# fantasma, que esconde mudanca de verdade. Mesma classe do cache do Elm no
+# p04 e do cache do Scala no p05.
+build/repos.txt
