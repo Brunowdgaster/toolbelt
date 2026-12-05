@@ -888,6 +888,53 @@ return {
       planejadas = 5,  -- o 6o item do plano e o harness diferencial, nao uma
                        -- linguagem: ele e Python, que ja conta no P05 e P10.
       feitas = {
+        "PARI/GP",  -- gp/exato.gp + python/contra_exato.py: a TERCEIRA VOZ,
+                   -- porque concordancia nao e correcao.
+                   --
+                   -- O projeto comparava Solidity com Vyper na mesma EVM. E
+                   -- forte, e e concordancia: as duas emitem as MESMAS
+                   -- instrucoes SDIV e SMOD, entao um erro de entendimento
+                   -- sobre negativos apareceria identico nas duas e invisivel
+                   -- ao diferencial.
+                   --
+                   -- O gp/exato.gp nao executa EVM nenhuma: calcula o saldo em
+                   -- inteiros EXATOS E ILIMITADOS a partir da especificacao
+                   -- escrita, e e a AUTORIDADE. Os 14 casos dirigidos
+                   -- concordam com ele, e nao apenas entre si.
+                   --
+                   -- ACHADO: a ferramenta trazida como verdade exata DISCORDA
+                   -- da EVM por padrao.
+                   --     -7 div 2 -> PARI -4 (piso)   | EVM -3 (trunca)
+                   --     -7 mod 2 -> PARI  1 (nao-neg)| EVM -1 (dividendo)
+                   -- Os dois operadores obvios erram, e erram exatamente nos
+                   -- casos negativos, que sao os que o projeto testa. Uma
+                   -- verdade de referencia assim seria PIOR que nenhuma,
+                   -- porque carregaria autoridade. O modelo usa
+                   -- truncate(a/b) sobre o racional exato.
+                   --
+                   -- E a mesma armadilha que o README ja registrava do lado
+                   -- Python (-98 // 2 dava -49 nas tres e nao provava nada,
+                   -- porque -98 e par). O PARI/GP entrou na tabela existente
+                   -- AO LADO do Python, no mesmo lado errado.
+                   --
+                   -- A guarda pode falhar: --mutante troca truncamento por
+                   -- piso e e detectado em 3 casos. O mutante e GERADO por
+                   -- substituicao, nao versionado -- um arquivo paralelo
+                   -- ficaria defasado e passaria a ser detectado por outro
+                   -- motivo, ou por nenhum.
+                   --
+                   -- O que so o inteiro ilimitado enxerga: (1) o produto
+                   -- intermediario estoura por si no Solidity 0.8 mesmo
+                   -- quando o resultado caberia, e decidir isso exige o
+                   -- produto EXATO; (2) int256.min / -1 vale 2^255 e nao
+                   -- cabe -- sem o teto a mao, o modelo acusaria os dois
+                   -- contratos de errados quando o errado seria o modelo.
+                   --
+                   -- Sintaxe: o GP le por LINHA LOGICA e precisa de { } para
+                   -- expressoes multilinha. Sem elas ele PULA o arquivo, e o
+                   -- erro seguinte e pior -- em PARI variavel indefinida nao
+                   -- e erro, e um POLINOMIO, e o sintoma vira
+                   -- "incorrect type in gtos (t_POL)" numa linha sa.
         "Solidity", -- Cofre.sol: a referencia, e o guarda de reentrancia
                     -- escrito a MAO -- tres linhas de `modifier` que o cofre
                     -- sem elas deixa drenar 3 ETH que nao sao do atacante
