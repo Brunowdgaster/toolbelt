@@ -618,6 +618,53 @@ return {
       itens_no_plano = 10,
       planejadas = 8,
       feitas = {
+        "Makefile",  -- Makefile + tools/mede_incremental.sh: o BUILD como
+                   -- grafo de dependencias, e nao como sequencia.
+                   --
+                   -- O verifica.sh reconstruia tudo a cada execucao, porque um
+                   -- script e uma sequencia. Isso funciona, e esconde um erro
+                   -- inteiro de classe: o corpus DEPENDE do gerador, e essa
+                   -- relacao existia so na ordem das linhas 59 e 60. Se a
+                   -- ordem quebrasse, o sintoma seria conferir a nova
+                   -- referencia contra o corpus ANTIGO -- e passar.
+                   --
+                   -- Tres propriedades medidas com `make -n`, que imprime o
+                   -- plano sem executar (entao nao cronometra nada e nao varia
+                   -- com a carga da maquina):
+                   --   plano vazio com tudo em dia      -> converge
+                   --   touch alu.v -> so iverilog       -> isolamento
+                   --   touch referencia.c -> gera+roda  -> transitividade
+                   --
+                   -- E as tres podem falhar: `make mutantes`.
+                   --
+                   -- M2 NASCEU INCAPAZ DE MUTAR. Eu o escrevi ao contrario --
+                   -- tb_icarus passando a depender dos outros fontes. A
+                   -- checagem continuou verde e ESTAVA CERTA: acrescentar
+                   -- dependencias a um alvo faz ELE ser refeito quando ELAS
+                   -- mudam, nao o contrario. Mutei a aresta na direcao oposta
+                   -- a da afirmacao. Terceira mutacao incapaz de mutar neste
+                   -- portfolio.
+                   --
+                   -- Dois defeitos antes de rodar uma vez:
+                   --
+                   -- (1) O ALVO QUE A RECEITA NUNCA CRIA. Minha regra de VHDL
+                   -- era `build/ghdl/tb_alu:` com `ghdl -e -o $@`. O
+                   -- verifica.sh JA explicava: backend MCODE, `ghdl -e` nao
+                   -- produz binario. O efeito e pior que o -o inutil -- um
+                   -- alvo que nao aparece esta SEMPRE velho, entao o VHDL
+                   -- seria reanalisado sempre, destruindo em silencio a
+                   -- propriedade incremental que o arquivo existe para
+                   -- declarar. Saida: arquivo-selo build/ghdl/.analisado.
+                   --
+                   -- (2) `CC ?= gcc` E UM NO-OP. O make -n mostrou `cc`. O ?=
+                   -- so atribui se a variavel nao estiver definida, e o make
+                   -- PREDEFINE CC = cc (e CXX, AR, RM). Dava no mesmo por
+                   -- acidente, porque no Debian cc e link para gcc.
+                   --
+                   -- A fronteira e o conteudo: um Makefile e bom em "o que
+                   -- depende de que" e ruim em "afirme isto e diga POR QUE" --
+                   -- sem secoes, sem placar, para no primeiro erro. Por isso o
+                   -- shell das medicoes esta em tools/*.sh e nao em receitas.
         "Assembly RISC-V",  -- asm/alu.S: a ISA como AUTORIDADE, e nao mais um
                    -- porte. 4200 de 4200 identicos na primeira execucao.
                    --
