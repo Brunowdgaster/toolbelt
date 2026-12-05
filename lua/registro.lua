@@ -632,6 +632,34 @@ return {
       itens_no_plano = 10,
       planejadas = 10,
       feitas = {
+        "bc",  -- bc/juros.sh + bc/arred.bc: o QUINTO modelo aritmetico do
+               -- projeto, e identico ao COBOL byte a byte.
+               --
+               -- O valor dele aqui nao e a precisao arbitraria: e a AUSENCIA.
+               -- Nao ha round(), nao ha modo de arredondamento, nao ha padrao
+               -- da linguagem para herdar sem perceber. O COBOL traz ROUNDED
+               -- (meio para longe de zero) de berco; o C# traz Math.Round
+               -- (meio para o PAR) de berco; no bc a regra e sete linhas que
+               -- alguem escreveu de proposito.
+               --
+               -- Por isso a definicao vive em arquivo separado e a suite a
+               -- TROCA por duas variantes, que respondem perguntas
+               -- diferentes: truncar quebra 6 contas (qualquer fracao >=
+               -- meio), e meio-para-o-PAR erra SO na conta 00000003, o
+               -- empate declarado, onde os juros caem de 0,01 para 0,00
+               -- porque zero e par. Essa segunda e literalmente a migracao
+               -- COBOL -> .NET quebrando, e um conjunto de dados sem empate
+               -- nao notaria.
+               --
+               -- A primeira versao dessa prova provou a afirmacao ERRADA: eu
+               -- mutei a truncagem esperando que quebrasse o empate, e ela
+               -- quebrou a conta 00000001. A guarda pegou porque eu havia
+               -- afirmado QUAL conta deveria quebrar -- uma assercao vaga
+               -- teria passado verde com a explicacao errada dentro.
+               --
+               -- E o bc nao tem string (`x = "abc"` da syntax error): o shell
+               -- recorta o registro e o bc calcula, que e como ele aparece em
+               -- scripts de producao ha quarenta anos.
         "COBOL",  -- juros.cob: o lote original, e a especificacao executavel
         "C#",     -- Juros.cs: com decimal, identico ao COBOL byte a byte
         "VB.NET", -- Juros.vb: a ponte que as empresas de fato usaram
