@@ -192,6 +192,47 @@ end
 local n_distintas = 0
 for _ in pairs(distintas) do n_distintas = n_distintas + 1 end
 
+-- --------------------------------------------- guarda: nomes quase iguais
+--
+-- Nomes que diferem SO por um sufixo entre parenteses sao quase sempre a
+-- mesma linguagem contada duas vezes, e o efeito e inflar o total de
+-- distintas sem que nada de novo tenha entrado.
+--
+-- Isso aconteceu: o P02 recebeu "WebAssembly (WAT)" quando o P01 ja tinha
+-- "WebAssembly" -- a mesma linguagem, em ports/wasm/fvm.wat, com 557 linhas
+-- de WAT a mao. A contagem foi de 92 para 93 de graca.
+--
+-- Durou um commit porque eu fui conferir a lista completa antes de escolher a
+-- linguagem seguinte. Sem isso, a meta de 100 teria sido declarada com 99.
+--
+-- A guarda e deliberadamente estreita: ela nao tenta adivinhar sinonimos
+-- ("JS" e "JavaScript"), porque um palpite errado recusaria trabalho legitimo.
+-- Ela pega exatamente o padrao que me pegou.
+do
+  local base = {}
+  for l in pairs(distintas) do
+    local nu = l:match("^(.-)%s*%b()$")
+    if nu and #nu > 0 then
+      base[nu] = l
+    end
+  end
+  local colisoes = {}
+  for l in pairs(distintas) do
+    if base[l] then
+      colisoes[#colisoes + 1] = string.format("%q e %q", l, base[l])
+    end
+  end
+  if #colisoes > 0 then
+    io.stderr:write("ERRO: nomes que diferem so por sufixo entre parenteses --\n")
+    for _, c in ipairs(colisoes) do
+      io.stderr:write("      " .. c .. "\n")
+    end
+    io.stderr:write("      Quase sempre e a MESMA linguagem contada duas vezes,\n")
+    io.stderr:write("      e isso infla o total de distintas de graca.\n")
+    os.exit(1)
+  end
+end
+
 local soma_feitas, soma_planejadas = 0, 0
 for _, id in ipairs(ids) do
   local p = registro.projetos[id]

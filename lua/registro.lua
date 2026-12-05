@@ -139,6 +139,92 @@ return {
       itens_no_plano = 15,
       planejadas = 15,
       feitas = {
+        "Clojure",  -- ports/clojure/forge_check.clj: OITAVO porte do
+                   -- verificador, 23/23 byte a byte na primeira execucao --
+                   -- incluindo a ordem de numeracao das variaveis frescas e o
+                   -- texto exato das seis mensagens de erro.
+                   --
+                   -- Ja havia tres Lisps, entao a vaga exigia uma pergunta
+                   -- nova. Clojure traz duas restricoes que nenhuma das outras
+                   -- sete linguagens tem: a JVM nao elimina chamada de cauda
+                   -- (`recur` e explicito), e mutacao e explicita (um `atom`
+                   -- onde o Racket usa uma `box`).
+                   --
+                   -- O limite esta MEDIDO em ports/clojure/limite.sh:
+                   -- referencia Haskell aguenta 20000 expressoes encadeadas, o
+                   -- porte aguenta 960 e estoura em 1024, e o maior caso de
+                   -- tests/ tem 5. Folga de 192x -- confortavel, e conhecida
+                   -- em vez de presumida.
+                   --
+                   -- E o numero que eu escrevi primeiro estava ERRADO: "6000".
+                   -- Vinha de medir o limite bruto de quadros da JVM (4968 a
+                   -- 5000, com uma funcao de um quadro por nivel) e
+                   -- transportar. O real e 5x menor porque o parser gasta
+                   -- varios quadros por nivel da linguagem. Era a mesma
+                   -- MEDICAO, aplicada ao problema errado.
+                   --
+                   -- E o porte mais CURTO dos tres Lisps (349 linhas contra
+                   -- 397 do Racket e 415 do CL), e a causa e exatamente o que
+                   -- se perde: o Racket declara doze struct, o Clojure usa
+                   -- mapas com :tag e nao declara nada. Um :tag errado nao e
+                   -- erro -- cai no case default. A concisao e a rede de
+                   -- seguranca ausente sao o MESMO fato.
+                   --
+                   -- Pego no caminho: VERDE POR OMISSAO. Registrei o porte nas
+                   -- tabelas CMD/COMO e rodei por nome (23/23), mas a corrida
+                   -- completa usa uma lista ORDEM separada e nao o incluia --
+                   -- o placar dizia "todos os portes" sem te-lo rodado. Agora
+                   -- ha guarda: toda chave de CMD tem de estar na ORDEM.
+        "WebAssembly",  -- hs/src/Wat.hs: SEGUNDO backend do compilador.
+                   --
+                   -- O NOME foi corrigido de "WebAssembly (WAT)" para
+                   -- "WebAssembly". Eu o registrei com o sufixo e o
+                   -- cobertura.lua contou como linguagem DISTINTA -- mas o
+                   -- P01 ja tem WebAssembly em ports/wasm/fvm.wat, 557
+                   -- linhas de WAT a mao. E a MESMA linguagem sob dois
+                   -- nomes, e a contagem subiu de 92 para 93 sem que
+                   -- nenhuma linguagem nova tivesse entrado.
+                   --
+                   -- A inflacao durou um commit porque fui conferir a lista
+                   -- completa antes de escolher a proxima linguagem. Se eu
+                   -- tivesse continuado contando, a meta de 100 teria sido
+                   -- alcancada com 99.
+                   --
+                   -- Ha agora uma guarda no cobertura.lua contra nomes que
+                   -- diferem so por sufixo entre parenteses.
+                   -- O mesmo .fg da o mesmo numero na VM do p01 e no
+                   -- WebAssembly.
+                   --
+                   -- A decisao que vale: o backend se liga a AST e NAO ao
+                   -- bytecode, e nao e a via mais facil -- e a unica que
+                   -- funciona. Os dois sao maquina de pilha, entao a tentacao
+                   -- e traduzir instrucao por instrucao; funciona ate chegar
+                   -- em IJmp/IJz.
+                   --
+                   -- O WebAssembly NAO TEM salto arbitrario. Nao existe goto:
+                   -- so block/loop/if/br, que saltam para o fim de um bloco
+                   -- que ENVOLVE o salto. E restricao deliberada da
+                   -- especificacao, para garantir fluxo redutivel.
+                   --
+                   -- Traduzir o bytecode exigiria RECONSTRUIR a estrutura de
+                   -- controle que a geracao de bytecode acabou de DESTRUIR --
+                   -- o problema do relooper. A AST ainda tem essa estrutura.
+                   --
+                   -- Duas metades que valem o mesmo: 8 programas de primeira
+                   -- ordem com saida IDENTICA a da VM, e 8 de ordem superior
+                   -- RECUSADOS citando motivo concreto. A suite exige que as
+                   -- duas sejam nao vazias -- se um dia aceitar tudo ou
+                   -- recusar tudo, o placar continuaria verde e seria mentira.
+                   --
+                   -- Dois runtimes sobre o mesmo .wasm (node e wasm-interp),
+                   -- comparados por PADRAO DE BITS: o wasm-interp imprime i64
+                   -- sem sinal, e o -7 sai como 18446744073709551609. Comparar
+                   -- texto cru acusaria divergencia em todo negativo, com a
+                   -- divergencia no IMPRESSOR e nao no programa.
+                   --
+                   -- Duas nao-equivalencias DECLARADAS: `gc` e identidade (nao
+                   -- ha heap no subconjunto), e div_s/rem_s travam em divisao
+                   -- por zero enquanto a VM tem comportamento proprio.
         "Haskell", -- compilador completo, Hindley-Milner total
         "OCaml",   -- porte do verificador, 23/23 byte a byte
         "F#",      -- porte do verificador, 23/23, 496 linhas
@@ -532,6 +618,48 @@ return {
       itens_no_plano = 10,
       planejadas = 8,
       feitas = {
+        "Assembly RISC-V",  -- asm/alu.S: a ISA como AUTORIDADE, e nao mais um
+                   -- porte. 4200 de 4200 identicos na primeira execucao.
+                   --
+                   -- As tres descricoes de hardware eram conferidas contra
+                   -- c/referencia.c, que e uma LEITURA MINHA da
+                   -- especificacao. A referencia em Python confere a em C e as
+                   -- duas concordam -- mas as duas sao minhas. Se eu tivesse
+                   -- lido errado, as cinco concordariam e estariam erradas
+                   -- juntas. Mesmo problema que o Maxima resolveu no p05.
+                   --
+                   -- Agora cada operacao e executada pela INSTRUCAO
+                   -- correspondente, num emulador independente escrito por
+                   -- outras pessoas.
+                   --
+                   -- O ACHADO: a mascara de 5 bits dos deslocamentos esta no
+                   -- SILICIO. O C escreve `& 31` a mao (sem isso, `x << 32` e
+                   -- comportamento INDEFINIDO: x86 mascara e devolve x, ARM
+                   -- devolve zero); Verilog e VHDL escrevem `b[4:0]`; o
+                   -- Assembly nao escreve nada, porque `sll rd, rs1, rs2` usa
+                   -- rs2[4:0] por definicao da codificacao. Das quatro, e a
+                   -- unica em que a regra nao precisa ser reafirmada.
+                   --
+                   -- Provado por mutacao POSITIVA: acrescentar a mascara a mao
+                   -- nao pode mudar nada, e o corpus tem 909 deslocamentos com
+                   -- b >= 32 -- a suite CONTA esses casos em vez de supor que
+                   -- existem. Negativas: srl->sra diverge em 134, slt->sltu em
+                   -- 173.
+                   --
+                   -- E um comentario meu estava ERRADO: eu afirmava que `sra`
+                   -- em vez de `srl` no escreve_hex8 faria valores negativos
+                   -- sairem como ffffffff... A saida ficou identica, porque o
+                   -- `andi 0xF` seguinte descarta exatamente os bits em que as
+                   -- duas diferem. Mutacao incapaz de mutar, retirada da suite
+                   -- com a razao. O comentario foi corrigido, nao apagado.
+                   --
+                   -- Sem libc por NECESSIDADE: nao ha libc rv32 empacotada, e
+                   -- o programa fala com o kernel por ecall. Efeito colateral
+                   -- bom: o parser de hex e a formatacao sao codigo RV32I
+                   -- visivel, e o arquivo mede a linguagem, nao a libc.
+                   --
+                   -- qemu-riscv32 e nao spike: o spike desta distribuicao
+                   -- responde --help com saida VAZIA e trava sem argumento.
         "Verilog",        -- alu.v: `>>>` so e aritmetico com $signed(), sem aviso
         "SystemVerilog",  -- alu.sv: always_comb EXIGE o que always @(*) so sugere
         "VHDL",           -- alu.vhd: signed/unsigned sao TIPOS, misturar nao compila
