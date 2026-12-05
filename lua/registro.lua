@@ -590,9 +590,53 @@ return {
     },
     P10 = {
       nome = "query-lab",
-      itens_no_plano = 8,
-      planejadas = 8,
+            -- 8 -> 9: o ROADMAP foi EMENDADO, e nao contornado. O projeto se
+      -- propoe a comparar MODELOS DE DADOS, e faltava o quarto -- o
+      -- documento, que e o mais comum em producao hoje. Lacuna do plano
+      -- original, nao acrescimo para engordar a contagem.
+      --
+      -- O cobertura.lua recusou a 9a linguagem com 8 planejadas, que e o
+      -- comportamento certo: a alternativa seria eu subir `planejadas` em
+      -- silencio e o ROADMAP ficar mentindo.
+      itens_no_plano = 9,
+      planejadas = 9,
       feitas = {
+        "jq",  -- jq/alcance.jq: o QUARTO modelo de dados do projeto, e o unico
+               -- que nao estava no plano. O p10 comparava relacional, grafo e
+               -- RDF; faltava o DOCUMENTO, que e o mais comum em producao.
+               --
+               -- O jq e o caso extremo dele: sem esquema, sem indice, sem
+               -- otimizador e sem EXPLAIN. As outras secoes da suite trazem o
+               -- plano de cada motor; esta nao traz, e a AUSENCIA e a
+               -- informacao.
+               --
+               -- As tres dificuldades que o sql/alcance.sql declara --
+               -- espelhar a aresta, controlar o ciclo, contar os saltos --
+               -- reaparecem todas em jq, num paradigma sem relacao com SQL.
+               -- E a tese do projeto medida outra vez: a dificuldade esta no
+               -- MODELO, nao na sintaxe. O jq acrescenta uma quarta: nao ha
+               -- estado mutavel, e o conjunto de visitados tem de ser passado
+               -- adiante a cada passo.
+               --
+               -- Contraste deliberado com o bc do p13: o bc NAO tem string e
+               -- o shell tem de recortar o registro; o jq tem, e parseia o
+               -- proprio CSV. A suite verifica que nenhum cut/awk/python
+               -- entra no caminho, porque sem isso ela mediria o shell.
+               --
+               -- O ACHADO: o mutante que remove o espelhamento da aresta NAO
+               -- muda a resposta partindo da Ana -- e nem em jq nem em SQL,
+               -- medido nos dois. A Ana tem o menor id e o esquema declara
+               -- CHECK (a < b), entao toda travessia a partir dela sobe de id
+               -- por RESTRICAO e nenhuma aresta e atravessada ao contrario. A
+               -- dificuldade numero 1 do projeto nunca era exercida por
+               -- nenhuma implementacao. Partindo da Gabi: 7 pessoas com
+               -- espelho, 2 sem.
+               --
+               -- Por isso o no inicial e PARAMETRO. Nao e generalidade
+               -- gratuita: e o que torna a guarda verificavel.
+               --
+               -- PENDENTE e declarado: Cypher, SPARQL, GraphQL e Python
+               -- continuam exercitando so a partir da Ana.
         "Python",   -- referencia.py: o BFS sem magica que as outras 7 conferem
         "SQL",      -- alcance.sql: o MESMO arquivo em SQLite e PostgreSQL
         "PL/pgSQL", -- transferir.sql: atomicidade, e a classe QL de ERRCODE
