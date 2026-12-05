@@ -139,6 +139,53 @@ return {
       itens_no_plano = 15,
       planejadas = 15,
       feitas = {
+        "Emacs Lisp",  -- ports/elisp/forge-check.el: NONO porte, 23/23 byte a
+                   -- byte. O quinto Lisp, e so entrou por responder tres
+                   -- perguntas que nenhuma das outras oito linguagens
+                   -- responde:
+                   --
+                   -- (1) O LIMITE DE RECURSAO E UM NUMERO, E E BAIXO.
+                   --     max-lisp-eval-depth = 1600; o porte aguenta 208
+                   --     expressoes encadeadas e estoura em 224, contra 20000
+                   --     da referencia e 960 do Clojure. Folga de 26x, a mais
+                   --     apertada de todos -- e CONHECIDA.
+                   --     E o estouro e CAPTURAVEL (excessive-lisp-nesting e
+                   --     erro Lisp comum, nao morte do processo). O porte
+                   --     poderia elevar o limite; nao faz, porque esconder o
+                   --     proprio limite nao responderia a pergunta.
+                   --
+                   -- (2) `defvar` TEM ESCOPO DINAMICO mesmo com
+                   --     lexical-binding: t. Medido: (let ((d 2)) (le-d)) da
+                   --     2 -- um let numa funcao muda o que OUTRA le.
+                   --     Impossivel nos outros oito. Usado de proposito: o
+                   --     contador de variaveis frescas reinicia por `let` em
+                   --     vez da mutacao do Clojure. A conveniencia e o risco
+                   --     sao o MESMO mecanismo.
+                   --
+                   -- (3) UM UNICO ESPACO DE NOMES GLOBAL, sem modulos.
+                   --
+                   -- ACHADO: `[[:space:]]` NAO casa com nova linha. Ela e
+                   -- definida pela TABELA DE SINTAXE DO BUFFER, nao pelo
+                   -- POSIX. O porte recusou o primeiro arquivo com "caractere
+                   -- inesperado " -- parecia truncado, e o caractere era o
+                   -- fim de linha, que imprime vazio.
+                   --
+                   -- O `-Q` e requisito de CORRECAO: sem ele os arquivos de
+                   -- site imprimem "Loading ..." em stdout e quebram a
+                   -- comparacao byte a byte.
+                   --
+                   -- E o porte mais LONGO (472 linhas contra 349 do Clojure),
+                   -- e isso NAO e culpa da linguagem: `pcase` esta no nucleo
+                   -- e teria encurtado. As 472 sao minha escolha de cond+eq.
+                   -- Dizer "nao tem casamento de padrao" seria FALSO, e a
+                   -- pergunta do custo de nao ter match ja e a do Common Lisp.
+                   --
+                   -- De quebra corrigiu um numero que eu havia PUBLICADO
+                   -- errado no porte Clojure: o limite.sh dele media o maior
+                   -- caso de tests/ com `grep -c ';'` (linhas, nao
+                   -- ocorrencias) e so em tests/ok/, dando 5. O real e 8, e a
+                   -- folga publicada caiu de 192x para 120x. Apareceu porque
+                   -- duas medicoes minhas discordaram sobre o mesmo fato.
         "Clojure",  -- ports/clojure/forge_check.clj: OITAVO porte do
                    -- verificador, 23/23 byte a byte na primeira execucao --
                    -- incluindo a ordem de numeracao das variaveis frescas e o
