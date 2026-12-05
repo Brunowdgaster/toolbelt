@@ -29,14 +29,61 @@ return {
   projetos = {
     P01 = {
       nome = "metal-vm",
-      itens_no_plano = 15,  -- inclui Makefile, CMake, Nix
+      itens_no_plano = 16,  -- inclui Makefile, CMake, Nix
       -- 13 e ACIMA do plano: o plano pedia 12, e o WebAssembly entrou depois
       -- porque o plano do P02 pede ".wat escrito a mao" e a VM do P01 e o
       -- lugar onde isso tem contrato e harness. Contar 13/12 seria rotulo
       -- correndo na frente do conteudo; o campo diz 13 e o comentario diz por
       -- que o plano era 12.
-      planejadas = 14,
+      planejadas = 15,
       feitas = {
+        "Vala",  -- ports/vala/fvm.vala: o DECIMO porte do nucleo minimo,
+                 -- 11/11 na primeira execucao.
+                 --
+                 -- Entrou porque faltava um ponto no espectro de MODELOS DE
+                 -- MEMORIA que este projeto existe para comparar: contagem de
+                 -- referencia DA LINGUAGEM. O porte em C++ ja tinha contagem
+                 -- de referencia, mas DE BIBLIOTECA -- `shared_ptr<Array>`
+                 -- escrito no tipo. Aqui nao existe ponteiro inteligente
+                 -- nenhum no arquivo: o modelo de memoria inteiro da VM esta
+                 -- na palavra `class` da linha que declara `Arr`.
+                 --
+                 -- MEDIDO ANTES DE ESCREVER, porque a pilha da VM e um array
+                 -- de struct e se a copia de struct nao contasse a
+                 -- referencia a pilha viraria ponteiro solto:
+                 --
+                 --   vivos apos sair do escopo:      1  <- contou
+                 --   ainda legivel? id=7 itens[0]=99    <- nao e lixo
+                 --   vivos apos sobrescrever slot:   0  <- liberou
+                 --
+                 -- E O PRECO, medido em vez de descrito (ciclo.sh). A ISA
+                 -- define closure como ARRAY COMUM, entao uma closure que
+                 -- capture a si mesma E um ciclo, e contagem de referencia
+                 -- pura nao coleta ciclos. Duas entradas que diferem por UMA
+                 -- instrucao, 25 instrucoes e 200.000 alocacoes cada:
+                 --
+                 --   Vala (refcount)   22,2 MB   3,7 MB   6,0x
+                 --   C (mark & sweep)   3,3 MB   3,3 MB   1,0x
+                 --
+                 -- Mesma saida nas duas: nao e trabalho, e vazamento. Mesma
+                 -- situacao do porte em C++, e diferente do ORC do Nim.
+                 --
+                 -- DUAS REGRAS QUE O COMPILADOR NAO EXPLICA:
+                 --   * `base` e palavra reservada (designa a classe base), e
+                 --     os doze erros resultantes nunca dizem a causa -- dizem
+                 --     "Relational operation not supported for types `int'
+                 --     and `GLib.Object'";
+                 --   * nome de tipo com menos de tres caracteres e recusado:
+                 --     "Enum name `Op' is too short". O valac deriva simbolos
+                 --     C do nome do tipo. A unica regra do porte que vem de o
+                 --     Vala ser, no fim, um gerador de C.
+                 --
+                 -- E A VANTAGEM INJUSTA, dita de proprio punho: o Vala gera C
+                 -- e deixa `/` e `%` para o compilador C, entao os casos
+                 -- `sinais` e `naocobertos` passam POR CONSTRUCAO. O
+                 -- portfolio mediu que o Algol 68 da -7 MOD 2 = 1 e o
+                 -- Modula-2 da -1; um porte que compila para C nao pode
+                 -- discordar do C.
         "C",     -- implementacao de referencia: VM + GC + montador
         "Rust",  -- segunda referencia, arena com handles, zero unsafe
         "Nim",   -- porte, 255 linhas, 9/9
