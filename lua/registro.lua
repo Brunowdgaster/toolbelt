@@ -336,7 +336,64 @@ return {
       -- verificacoes em TRES niveis que nao se misturam: executado (compara
       -- NUMERO), compilado (compara CODIGO) e bloqueado (DECLARA a ausencia).
     },
-    P07 = { nome = "engine",        itens_no_plano = 7,  planejadas = 6,  feitas = {} },
+    P07 = {
+      nome = "engine",
+      itens_no_plano = 7,
+      planejadas = 6,
+      feitas = {
+        "GDScript",  -- gdscript/sim.gd: a MESMA simulacao dentro do Godot
+                     -- 3.6.2, headless, e identica ao C++ byte a byte.
+                     --
+                     -- E o outro lado da comparacao que o plano promete --
+                     -- motor proprio contra engine pronta -- e ela so vale
+                     -- sobre algo MEDIVEL. Num motor isso e determinismo:
+                     -- a condicao de existencia de lockstep multiplayer, de
+                     -- replays que nao sao video e de testes de regressao de
+                     -- gameplay. E e o que mais se perde sem ninguem notar,
+                     -- porque um jogo nao-deterministico PARECE funcionar em
+                     -- sessao unica.
+                     --
+                     -- Dois tropecos que valeram o tempo: o ponto de entrada
+                     -- de um script `-s` e `_initialize()` e nao `main()` (o
+                     -- SceneTree entra no loop e roda para sempre -- travou
+                     -- 10 min), e a saida vai para ARQUIVO porque o engine
+                     -- escreve banner em stdout antes do script rodar.
+                     --
+                     -- A build certa e `godot3-server`: headless de verdade,
+                     -- sem renderizador. O `godot3` comum sobe OpenGL mesmo
+                     -- com --no-window.
+                     --
+                     -- A CI NAO verifica isto: o espelho do runner nao
+                     -- carrega Godot. Estabelecido com evidencia depois de
+                     -- dois palpites meus -- `Components: main universe
+                     -- restricted multiverse` e 180113 nomes no indice, e
+                     -- nenhum pacote godot. Declarado no README em vez de
+                     -- contornado com um check verde vazio.
+
+        "C++",       -- cpp/engine.cpp: o motor. Ja constava no p01-metal-vm,
+                     -- entao nao avanca a contagem -- mas foi escrito aqui e
+                     -- fingir o contrario seria o tipo de rotulo que este
+                     -- portfolio persegue.
+                     --
+                     -- A decisao central: ZERO float. Q16.16 em int64, e
+                     -- `mul` por DIVISAO e nunca `>>`, porque deslocamento de
+                     -- negativo e piso e divisao e truncamento (-3>>16 = -1,
+                     -- -3/65536 = 0) -- medido nas duas linguagens antes de
+                     -- escrever simulacao.
+                     --
+                     -- E a prova de que a regra importa e MEDIDA, nao
+                     -- professada: a mesma fonte sob -O0, -O2, -ffast-math e
+                     -- -march=native da 1 resultado em ponto fixo e 3 com
+                     -- double.
+      },
+      --
+      -- Faltam C#, Lua, HLSL, GLSL (as quatro JA constam em outros projetos)
+      -- e Unreal Blueprints, que exige conta Epic e dezenas de GB.
+      --
+      -- NAO ha render, janela nem GIF: o nucleo e headless de proposito,
+      -- porque e a parte que da para verificar e a que custa caro quando
+      -- esta errada.
+    },
     P08 = {
       nome = "tri-mobile",
       itens_no_plano = 5,
