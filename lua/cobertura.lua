@@ -233,6 +233,113 @@ do
   end
 end
 
+-- ------------------------------- guarda: "Faltam X" com X em `feitas`
+--
+-- Cada projeto traz, depois das `feitas`, um comentario dizendo o que ainda
+-- falta e por que. Esse comentario e prosa: nada o obriga a acompanhar a
+-- lista, e ele PAROU.
+--
+-- O bloco do P08 dizia "Faltam Kotlin, Swift, Objective-C e Dart" enquanto
+-- Kotlin e Objective-C estavam em `feitas` TRINTA LINHAS ACIMA. Ficou verde
+-- por muitas rodadas, porque nada comparava as duas coisas.
+--
+-- E a comparacao e possivel: comentario nao existe em tempo de execucao, mas
+-- o registro e um ARQUIVO, e este programa ja recebeu o caminho dele.
+--
+-- A guarda e estreita de proposito, pelo mesmo motivo da de parenteses: ela
+-- le so a lista entre "Faltam" e o primeiro ponto, e so acusa um nome que
+-- esta LITERALMENTE em `feitas` do mesmo projeto. O resto do paragrafo
+-- costuma citar linguagens prontas como contexto ("Kotlin ESTA no apt"), e
+-- acusar isso seria recusar texto correto.
+do
+  local fh = io.open(caminho_registro, "r")
+  if fh then
+    local fonte = fh:read("a")
+    fh:close()
+    local erros = {}
+    for _, id in ipairs(ids) do
+      local p = registro.projetos[id]
+      -- O bloco deste projeto: de `PNN = {` ate o proximo `PNN = {`.
+      local i = fonte:find(id .. "%s*=%s*{")
+      if i then
+        local j = fonte:find("P%d%d%s*=%s*{", i + 1) or #fonte
+        local bloco = fonte:sub(i, j)
+        -- A lista depois de "Faltam", ate o primeiro ponto. O `--` de cada
+        -- linha de comentario e removido para que a lista possa quebrar
+        -- linha, que e o caso real.
+        -- O `%-%- Faltam` exige que "Faltam" venha IMEDIATAMENTE depois
+        -- do `-- ` da linha de comentario, e isso e estrutural, nao
+        -- estetico.
+        --
+        -- A PRIMEIRA versao desta guarda usava `match("Faltam([^.]*)%.")` e
+        -- deu QUATRO falsos positivos na primeira rodada -- todos no texto
+        -- que o proprio comentario CITA para narrar o erro antigo:
+        --
+        --   P05: -- Esta linha dizia "Faltam Scala/Spark, Mojo, (...)"
+        --   P08: --   "Faltam Kotlin, Swift, Objective-C e Dart (...)"
+        --
+        -- Os dois comentarios estao CERTOS: eles documentam a correcao. A
+        -- guarda acusava a documentacao da correcao como se fosse o defeito.
+        --
+        -- E esta e a QUARTA vez que uma guarda minha casa com o texto que a
+        -- explica -- a do rotulo de CI do P01 grepou os numeros de dentro do
+        -- proprio comentario que narrava o erro. A licao e sempre a mesma:
+        -- ancorar em estrutura (aqui, a posicao na linha de comentario), e
+        -- nunca em prosa que pode citar a si mesma.
+        --
+        -- A declaracao viva comeca a linha: `-- Faltam ...`. A citada vem
+        -- com indentacao e aspas: `--   "Faltam ...`. A primeira casa, a
+        -- segunda nao.
+        local lista = bloco:match("%-%- Faltam([^.]*)%.")
+        if lista then
+          lista = lista:gsub("%-%-", " ")
+          -- Nome inteiro, sem casar dentro de outro: "C" nao pode casar
+          -- dentro de "Clojure".
+          --
+          -- A fronteira `%f[%w]`/`%f[%W]` do Lua NAO resolve sozinha, e isso
+          -- foi medido: a primeira versao pegou "Lua", "GLSL" e "HLSL" mas
+          -- DEIXOU PASSAR "C#" -- o `#` ja e nao-alfanumerico, entao a
+          -- fronteira do fim nunca ocorre depois dele.
+          --
+          -- Um portfolio com C#, C++, F# e Objective-C nao pode ter uma
+          -- guarda que so funciona para nomes sem pontuacao. Entao a busca e
+          -- literal, e a vizinhanca e conferida a mao.
+          local function nome_inteiro(texto, nome)
+            local de = 1
+            while true do
+              local i, j = texto:find(nome, de, true)
+              if not i then return false end
+              local antes = i > 1 and texto:sub(i - 1, i - 1) or " "
+              local depois = texto:sub(j + 1, j + 1)
+              if depois == "" then depois = " " end
+              if not antes:match("%w") and not depois:match("%w") then
+                return true
+              end
+              de = i + 1
+            end
+          end
+          for _, ling in ipairs(p.feitas) do
+            if nome_inteiro(lista, ling) then
+              erros[#erros + 1] = string.format(
+                '%s: "Faltam ... %s ..." mas %q esta em `feitas`',
+                id, ling, ling)
+            end
+          end
+        end
+      end
+    end
+    if #erros > 0 then
+      io.stderr:write('ERRO: comentario "Faltam" contradiz a lista `feitas` --\n')
+      for _, e in ipairs(erros) do
+        io.stderr:write("      " .. e .. "\n")
+      end
+      io.stderr:write("      O comentario parou e a lista andou. Corrija o\n")
+      io.stderr:write("      comentario, que e o que um leitor humano le.\n")
+      os.exit(1)
+    end
+  end
+end
+
 local soma_feitas, soma_planejadas = 0, 0
 for _, id in ipairs(ids) do
   local p = registro.projetos[id]

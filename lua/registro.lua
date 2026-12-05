@@ -780,8 +780,21 @@ return {
                      -- double.
       },
       --
-      -- Faltam C#, Lua, HLSL, GLSL (as quatro JA constam em outros projetos)
-      -- e Unreal Blueprints, que exige conta Epic e dezenas de GB.
+      -- Falta Unreal Blueprints, que exige conta Epic e dezenas de GB, e
+      -- esta FORA das 6 planejadas por isso.
+      --
+      -- ESTE COMENTARIO FICOU PARADO POR UMA SESSAO INTEIRA. Ele dizia
+      -- "Faltam C#, Lua, HLSL, GLSL" depois de eu ter acrescentado as
+      -- quatro em `feitas`, no mesmo dia, no mesmo bloco deste arquivo.
+      --
+      -- Quem achou foi a guarda do "Faltam" que eu escrevi em seguida,
+      -- para o defeito equivalente do P08 -- e na primeira rodada ela
+      -- achou TRES projetos com o mesmo problema, incluindo este, que eu
+      -- acabara de editar.
+      --
+      -- E a licao nao e "sou desatento": e que prosa ao lado de lista
+      -- SEMPRE descola, porque nada obriga as duas a andarem juntas. A
+      -- guarda obriga.
       --
       -- NAO ha render, janela nem GIF: o nucleo e headless de proposito,
       -- porque e a parte que da para verificar e a que custa caro quando
@@ -873,9 +886,34 @@ return {
                  -- A correcao foi tirar a promessa, nao fingir o teste.
       },
       --
-      -- Faltam Kotlin, Swift, Objective-C e Dart. Kotlin (1.3.31) e
-      -- Objective-C (gobjc) ESTAO no apt e nao dependem de cadastro; Swift
-      -- exige baixar o toolchain; Dart ja conta no P04.
+      -- Faltam Swift e Dart.
+      --
+      -- ESTE COMENTARIO ESTAVA ERRADO DE DUAS FORMAS, e ficou verde por
+      -- muitas rodadas. Ele dizia:
+      --
+      --   "Faltam Kotlin, Swift, Objective-C e Dart. Kotlin (1.3.31) e
+      --    Objective-C (gobjc) ESTAO no apt (...); Swift exige baixar o
+      --    toolchain"
+      --
+      -- 1. Kotlin e Objective-C estao em `feitas` LOGO ACIMA. O
+      --    comentario listava como faltando duas linguagens que o
+      --    proprio bloco declara prontas.
+      --
+      -- 2. "Swift exige baixar o toolchain" e FALSO: o pacote
+      --    `swiftlang` 6.1.3 esta no apt do Ubuntu, livre e sem
+      --    cadastro. Eu classifiquei o Swift como bloqueado SEM
+      --    SONDAR o apt, e a classificacao errada custou o item.
+      --
+      -- O (1) e detectavel, e agora e detectado: o cobertura.lua le
+      -- este arquivo como TEXTO e falha se um nome na lista depois de
+      -- "Faltam" tambem estiver em `feitas` do mesmo projeto.
+      --
+      -- O (2) nao tem guarda possivel -- nenhum programa sabe o que eu
+      -- deixei de sondar. O que resta e a regra: antes de escrever
+      -- "bloqueado", rodar `apt-cache policy`.
+      --
+      -- Dart ja conta no P04 (view.dart), entao fecha-lo aqui nao sobe
+      -- as linguagens distintas.
       --
       -- NADA aqui vai para um aparelho: nao ha SDK do Android nem Xcode
       -- nesta maquina. A tabela LOC/startup/tamanho que o ROADMAP promete
