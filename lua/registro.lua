@@ -981,9 +981,81 @@ return {
     },
     P13 = {
       nome = "legacy",
-      itens_no_plano = 10,
-      planejadas = 10,
+      itens_no_plano = 11,
+      planejadas = 11,
       feitas = {
+        "Algol 68",  -- algol68/juros.a68: a unica linguagem do portfolio SEM
+                     -- NENHUM tipo decimal. Tem INT e REAL -- inteiro binario
+                     -- e ponto flutuante binario -- e nada mais. Nao ha
+                     -- PACKED-DECIMAL, nao ha DECIMAL, nao ha escala
+                     -- arbitraria. Isso faz dela o caso puro da tese do
+                     -- projeto: sem tipo decimal, a unica saida correta e
+                     -- fazer tudo em CENTAVOS. Identico ao COBOL byte a byte.
+                     --
+                     -- O ACHADO E UM LIMITE DA PROPRIA TESE. Escrevi uma
+                     -- variante em REAL esperando que divergisse, como o
+                     -- double.dat e o pascal_double.dat ja fazem. Ela NAO
+                     -- divergiu -- nem no corpus, nem em entradas feitas a mao
+                     -- para estourar a mantissa, nem nos casos de meio exato.
+                     --
+                     -- E nao foi sorte: e impossivel, por duas razoes
+                     -- independentes que se demonstram.
+                     --
+                     -- 1. O FORMATO DE SAIDA IMPEDE A PERDA DE PRECISAO. O
+                     --    campo de juros e S9(7)V99, nove digitos, entao
+                     --    |juros| <= 999999999 centavos e saldo*taxa <= 1,2e14.
+                     --    Um REAL de 64 bits tem 53 bits de mantissa, e
+                     --    2^53 = 9,007e15 -- SETENTA E CINCO VEZES maior.
+                     --    Qualquer entrada que estourasse a mantissa daria um
+                     --    juros que NAO CABE no registro, e o lote a recusa
+                     --    antes de calcular.
+                     --
+                     -- 2. O ROUND DO ALGOL 68 JA E A REGRA DO COBOL. Medido
+                     --    nos quatro casos de meio exato: 0,5 -> 1,
+                     --    -0,5 -> -1, 1,5 -> 2, 2,5 -> 3. Meio para LONGE de
+                     --    zero, igual ao ROUNDED. O C-sharp daria 0, 0, 2, 2.
+                     --
+                     -- A variante foi REMOVIDA. Teste que passa sem poder
+                     -- falhar e pior que teste nenhum -- terceira mutacao
+                     -- incapaz de mutar descartada neste portfolio, e a
+                     -- primeira em que o motivo e DEMONSTRAVEL em vez de
+                     -- circunstancial.
+                     --
+                     -- O que ficou e a medicao do erro onde ele de fato
+                     -- existe: somar 0,01 cem vezes IMPRIME
+                     -- 1.00000000000000000 com dezessete casas, e a comparacao
+                     -- acc = 1,0 da NAO. Diferenca: 6,66e-16. Em centavos, com
+                     -- INT, exato. Um relatorio com duas casas mostraria 1,00
+                     -- e estaria errado, e nenhuma inspecao visual o pegaria.
+                     --
+                     -- ACHADO DE SINTAXE: um comentario em Algol 68 NAO PODE
+                     -- CITAR OS DELIMITADORES DELE. Tres tentativas, tres
+                     -- sintomas que todos apontaram para o lugar errado:
+                     --   * a forma breve C-O casa como PREFIXO, entao a
+                     --     palavra C-O-B-O-L fecha o comentario na terceira
+                     --     letra -> "unworthy character" na linha 64, que
+                     --     comeca com "Como", DUAS linhas depois da causa;
+                     --   * a cerquilha de "C-sharp" e a terceira forma, e abre
+                     --     um comentario dentro da longa -> "unterminated
+                     --     comment";
+                     --   * e a nota que EXPLICAVA isso nao podia nomear os
+                     --     delimitadores, porque nomea-los fechava o
+                     --     comentario que a continha -> tag "COBOL" has not
+                     --     been declared.
+                     -- Num projeto sobre migracao de COBOL para .NET, os
+                     -- delimitadores de comentario da linguagem sao exatamente
+                     -- as duas palavras que o texto precisa citar.
+                     --
+                     -- ACHADO: AND NAO FAZ CURTO-CIRCUITO. E um OPERADOR, nao
+                     -- uma estrutura de controle, e os dois lados sao sempre
+                     -- avaliados. A guarda `saldo /= 0 AND taxa > max int OVER
+                     -- saldo` da "division by zero" com saldo zero -- e o erro
+                     -- acusou a linha escrita para impedi-lo. ANDTH e ANDF
+                     -- existem no Genie mas avisam "and-function is an
+                     -- extension": nao sao padrao. Mesma classe de erro que
+                     -- uma migracao real encontra -- a construcao existe nas
+                     -- duas linguagens, com a mesma aparencia e semantica
+                     -- diferente.
         "bc",  -- bc/juros.sh + bc/arred.bc: o QUINTO modelo aritmetico do
                -- projeto, e identico ao COBOL byte a byte.
                --
