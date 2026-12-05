@@ -350,14 +350,69 @@ return {
     },
     P04 = {
       nome = "webstack",
-      itens_no_plano = 13,
+      itens_no_plano = 14,
       -- 12, e nao 11: o `planejadas` dizia 11 porque o GraphQL era OMITIDO da
       -- lista para nao contar duas vezes com o P10. Agora ele esta listado
       -- (convencao do P03), e o numero acompanha -- senao a validacao do
       -- cobertura.lua reclama de 12 feitas com 11 planejadas, que foi
       -- exatamente o que aconteceu ao corrigir isto.
-      planejadas = 13,
+      planejadas = 14,
       feitas = {
+        "Haxe",  -- haxe/View.hx: UMA fonte, DOIS alvos -- JavaScript e PHP,
+                 -- que este projeto ja tem como implementacoes INDEPENDENTES.
+                 -- Os dois identicos a referencia E entre si, na primeira
+                 -- execucao.
+                 --
+                 -- A pergunta que so este arquivo pode fazer: "escreva uma
+                 -- vez, rode em qualquer lugar" SOBREVIVE A UM cmp? Para a
+                 -- referencia, sim. Fora dela, nao -- e o ponto exato esta
+                 -- medido.
+                 --
+                 -- ACHADO 1: o Int do Haxe e o inteiro do ALVO. Eu supus que
+                 -- o limite do alvo JS fosse 2^53, por o Number do JavaScript
+                 -- ser Float64. ERRADO: o Std.int() do alvo JS compila para
+                 -- `x | 0`, operacao de 32 BITS, trinta e duas potencias
+                 -- antes. Medido com UM CENTAVO de diferenca:
+                 --
+                 --     centavos        alvo JS             alvo PHP
+                 --     214748364799     2.147.483.647,99    2.147.483.647,99
+                 --     214748364800    -2.147.483.648,00    2.147.483.648,00
+                 --
+                 -- O alvo JS INVERTE O SINAL do total a partir de uma entrada
+                 -- positiva. Nao e perda de precisao: e wraparound, com
+                 -- compilacao em codigo 0 e execucao em codigo 0. O limiar
+                 -- exato e R$ 2.147.483.648,00 = Int32::MAX * 100 centavos.
+                 --
+                 -- E e precisamente o que o crystal/view.cr do mesmo
+                 -- diretorio chama de indefensavel: entre promover (Ruby),
+                 -- levantar (Crystal) e dar a volta (C), o alvo JavaScript do
+                 -- Haxe faz a terceira, calado.
+                 --
+                 -- ACHADO 2: o compilador pega o LITERAL e nao pega o DADO.
+                 -- `moeda(214748364800)` da "Float should be Int" -- ele SABE
+                 -- que nao cabe. O mesmo valor por haxe.Json.parse como
+                 -- Dynamic atribuido a Int passa sem conferencia nenhuma, e e
+                 -- esse o caminho do main(), porque o dado vem de FORA.
+                 --
+                 -- ACHADO 3: o alvo JS nao tem Sys ("requires a system
+                 -- platform"), e `-D nodejs` nao muda nada -- ele presume
+                 -- NAVEGADOR. Sao seis funcoes com #if js no topo, uma por
+                 -- operacao de E/S, para imprimir uma linha. A alternativa
+                 -- idiomatica (hxnodejs do haxelib) exigiria rede e outro
+                 -- gerenciador de pacotes; o remendo a mao deixa a COSTURA
+                 -- VISIVEL, que e o assunto.
+                 --
+                 -- ACHADO 4: o alvo PHP usa mb_internal_encoding na
+                 -- inicializacao e o compilador NAO avisa -- sai com codigo 0
+                 -- e o programa morre ao rodar. Resolvido com php-mbstring, e
+                 -- a suite pula com a causa nomeada.
+                 --
+                 -- E uma nota de processo: a primeira versao tinha um
+                 -- "Float should be Int" que passou DESPERCEBIDO, porque o
+                 -- node continuou respondendo certo com o JavaScript gerado
+                 -- ANTES do erro. Compilacao que falha nao apaga o artefato
+                 -- anterior. A suite agora apaga a saida antes e confere o
+                 -- codigo dos dois alvos.
         "Crystal",  -- crystal/view.cr: o EXPERIMENTO CONTROLADO do projeto.
                     -- Identico a referencia byte a byte na primeira execucao.
                     --
