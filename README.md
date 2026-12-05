@@ -1,5 +1,80 @@
 # toolbelt — automação e higiene do próprio portfólio
 
+<!-- APRESENTACAO: gerado por p12-toolbelt/lua/apresenta.lua -->
+
+## Sobre este repositório
+
+Este é **um de catorze repositórios** de um portfólio cuja finalidade é demonstrar
+domínio do **maior número possível de linguagens de programação** — hoje
+**102 linguagens distintas**, e cada uma **verificada por execução**, não
+por aparecer numa lista.
+
+O que isso quer dizer, concretamente: nenhuma linguagem entra na contagem
+por ter um arquivo no repositório. Ela entra quando existe uma suíte que a
+**roda** e compara o resultado com uma referência independente — e quando
+essa suíte passa na integração contínua, numa máquina limpa. São
+**121 de 132** itens feitos no conjunto.
+
+O índice — o plano dos catorze projetos, o ambiente completo e a contagem
+auditável — está em
+**[poliglota](https://github.com/Brunowdgaster/poliglota)**.
+
+### As doze linguagens deste projeto
+
+- **AWK**
+- **AutoHotkey**
+- **Bash**
+- **Groovy**
+- **LibreOffice Basic**
+- **Lua**
+- **Nix**
+- **Perl**
+- **PowerShell**
+- **Raku**
+- **Tcl**
+- **m4**
+
+### As ferramentas usadas, e por quê
+
+Este repositório é a **higiene do próprio portfólio**, e as ferramentas
+refletem isso. `lua5.4` roda o `registro.lua` e o `cobertura.lua`, que são a
+**fonte de verdade da contagem de linguagens** — inclusive do número que
+aparece neste bloco. `m4` gera regras de build por macro, `nix` dá o ambiente
+reprodutível, `tcl` e `expect` automatizam interação, e o
+`libreoffice-script-provider-python` dá **LibreOffice Basic** — que entrou no
+lugar do VBA, porque VBA exige Microsoft Office, que é **pago**, e a regra
+declarada é não usar nada pago.
+
+A macro **não** usa `Option VBASupport`, de propósito: o objetivo é a API
+nativa UNO, não VBA fingido.
+
+Toda ferramenta instalada para este portfólio está registrada no
+**[AMBIENTE.md](https://github.com/Brunowdgaster/poliglota/blob/main/AMBIENTE.md)**
+do índice — com versão, tamanho em disco, **o comando que a desinstala**
+e o motivo de ela existir. **Nada foi pago**: a regra declarada do
+portfólio é usar apenas o que é gratuito e sem cadastro.
+
+### Como foi desenvolvido
+
+O `cobertura.lua` não conta linguagens: ele **se recusa** a contar errado.
+Ele falha quando dois nomes diferem só por sufixo entre parênteses (o que já
+inflou a contagem de 92 para 93 de graça com `WebAssembly (WAT)`), e falha
+quando o comentário *"Faltam X"* de um projeto lista algo que está na lista
+de feitos ao lado.
+
+Essa segunda guarda achou **três projetos** contraditórios na primeira rodada
+— e pegou a **omissão do próprio autor** vinte minutos depois de ter sido
+escrita. Prosa ao lado de lista descola, sempre; a guarda obriga as duas a
+andarem juntas.
+
+O método é o mesmo nos catorze repositórios: **a afirmação
+vem sempre com o comando que a verifica**. Quando uma ferramenta falta, a
+suíte diz `pulado` em vez de passar em silêncio — e a variável de
+ambiente **`P12_EXIGE=1`** transforma pulo em falha, que é o modo que a
+integração contínua usa. *Verde porque a ferramenta faltou* não é verde.
+
+<!-- FIM APRESENTACAO -->
+
 Ferramentas que **fazem trabalho real neste portfólio**, cada uma na linguagem
 que é a escolha natural daquele terreno.
 

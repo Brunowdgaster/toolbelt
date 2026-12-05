@@ -1,0 +1,101 @@
+
+==============================================================
+  toolbelt — ferramentas de higiene do portfólio
+==============================================================
+
+perl/lint_medicoes.pl — número publicado sem dispersão ao lado
+
+  ok    compila (perl -c)
+  ok    fixture limpo: 0 achados (11 padrões legítimos)
+  ok    fixture sujo: 6 achados (6 defeitos)
+  ok    sai 0 no fixture limpo
+  ok    sai 1 no fixture sujo
+  ok    --orcamento 6 aceita 6 achados
+  ok    --orcamento 5 recusa 6 achados
+  ok    código inline é excluído sem descartar a linha
+  ok    passa no próprio README (orçamento 0)
+
+awk/estatistica.awk — faixa e dispersão de uma coluna de medições
+
+  ok    vazão: saída idêntica ao esperado
+  ok    latência: saída idêntica ao esperado
+  ok    critério trocado inverte o vencedor (perigo demonstrado)
+  ok    sai 1 em linha com um campo só
+  ok    sai 1 em campo não numérico
+  ok    sai 1 em entrada sem amostras
+  ok    três rótulos: tabula sem concluir
+
+lua/cobertura.lua — planejado contra feito, por projeto
+
+  ok    fixture: saída idêntica ao esperado
+  ok    detecta a sobreposição entre projetos
+  ok    sai 0 com registro válido
+  ok    sai 1 com feitas > planejadas
+  ok    sai 1 com arquivo inexistente
+  ok    sai 1 sem o campo 'projetos'
+  ok    sai 1 quando o registro divergiu do ROADMAP
+  ok    o registro REAL confere com o ROADMAP real
+
+lua/apresenta.lua -- o bloco de apresentacao dos 14 READMEs
+
+  ok    gera o bloco de um projeto
+  ok    gera os 14
+  ok    RECUSA projeto sem o campo 'ferramentas'
+  ok    os 14 blocos estao em dia com o registro
+
+raku/gramatica_fasm.raku — grammar do assembly, contra o desmontador em C
+
+  ok    11/11 byte a byte contra o fvm dis em C
+  ok    0x10 é lido como 16 (base 0, igual ao strtoll do C)
+  ok    010 é lido como 8 (octal)
+  ok    sai != 0 com rótulo não definido
+
+tcl/dirige_repl.exp — automação de REPL com Expect
+
+  ok    12 passaram, 0 falharam
+
+nix/flake.nix — os ambientes dos projetos, declarados
+
+  ok    o flake avalia (nixpkgs travado no flake.lock)
+  ok    flake.lock existe (a versão do nixpkgs está travada)
+  ok    os 4 shells resolvem (p01, p02, p03, p12)
+  ok    default é o shell mais leve
+        (construção não testada; use NIX_CONSTROI=1 — baixa ~575 MiB)
+
+groovy/relatorio.groovy — saída dos verificadores em JUnit XML
+
+  ok    o XML gerado é bem formado
+  ok    contagens no raiz (4 testes, 1 falha)
+  ok    o detalhe multilinha da falha chega no <failure>
+  ok    grupos vazios não geram testsuite
+  ok    sai 1 quando há falha
+  ok    sai != 0 em entrada sem verificações
+  ok    converte a saída real do verificador (nome curto no painel)
+
+bash/audita-repos.sh × pwsh/Audita-Repos.ps1 — o mesmo trabalho, duas culturas
+
+  ok    o JSON do Bash é válido (escapado à mão, 12 linhas de função)
+        (pwsh ausente; a comparação entre os dois pares não roda)
+        instale com: nix develop .#p12   ou   apt-get install powershell
+  ok    --listar diz por que cada item é obrigatório
+
+basic/Cobertura.bas — a cobertura como planilha auditável
+
+  ok    a macro roda sem interface e grava o .ods
+  ok    o =SUM() do LibreOffice confere com o contador em Lua
+  ok    as linguagens distintas conferem
+  ok    a sobreposição por fórmula (soma - distintas)
+  ok    o .ods guarda =SUM() de verdade, não um valor pré-somado
+  ok    sem Option VBASupport: é a API nativa UNO, não VBA fingido
+  ok    MsgBox só no caminho de erro de configuração
+
+m4/apt.m4 — as três regras de apt, em um lugar em vez de 34
+  ok    o m4 expande os 15 passos declarados
+  ok    nenhuma macro ficou pendente na saída (em m4 isso não é erro)
+  ok    os 15 passos parseiam como YAML e carregam as 3 regras
+  ok    o mutante sem a flag é detectado (a guarda não casa o comentário)
+  FALHA há instalação apt sem as 3 regras
+          FALHA 1 de 37 instalacoes apt NAO carregam as 3 regras
+
+==============================================================
+  57 passaram, 1 falharam

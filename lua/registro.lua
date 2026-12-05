@@ -29,6 +29,27 @@ return {
   projetos = {
     P01 = {
       nome = "metal-vm",
+      ferramentas = [[
+Dez compiladores, um por porte, e **nenhum deles escolhido por gosto**: cada
+um existe porque responde a uma pergunta sobre modelo de memória. Do `apt`
+vêm `gcc`/`g++`, `nim`, `gnat` (Ada), `ldc` (D), `clang`, `gforth` (Forth),
+`valac` (Vala) e o `wabt` (que monta o porte em WebAssembly escrito à mão).
+Zig, Odin e V vêm de *release* oficial no GitHub, extraídos em
+`~/toolchains/`. O Rust vem do `rustup`.
+
+As duas ferramentas que mais importam aqui não compilam nada: `cmake` declara
+o build, e o par **`gcc-aarch64-linux-gnu`/`gcc-riscv64-linux-gnu` + `qemu-user`**
+permite *executar* o mesmo bytecode em **ARM64 e RISC-V** sem ter essas
+máquinas — é o que transforma "o código é portável" em um teste que roda.]],
+      desenvolvimento = [[
+O eixo é um só: a mesma máquina virtual, dez vezes, e `cmp` entre as saídas.
+Isso é mais severo que testes unitários — não há margem de interpretação em
+"os bytes são iguais".
+
+E o projeto mede o que as linguagens **não** têm em comum: o porte em Vala
+vaza memória em ciclos de referência (**22,2 MB contra 3,3 MB do C**, medido
+com `/usr/bin/time`), porque contagem de referência pura não coleta ciclos.
+Essa divergência é mantida e documentada, não corrigida: ela é o conteúdo.]],
       itens_no_plano = 16,  -- inclui Makefile, CMake, Nix
       -- 13 e ACIMA do plano: o plano pedia 12, e o WebAssembly entrou depois
       -- porque o plano do P02 pede ".wat escrito a mao" e a VM do P01 e o
@@ -183,6 +204,27 @@ return {
 
     P02 = {
       nome = "forge-lang",
+      ferramentas = [[
+Uma linguagem funcional com inferência de tipos, e **nove verificadores
+independentes** do mesmo algoritmo — porque "meu type-checker funciona" só
+vale se outra implementação concordar. Do `apt`: `ghc` (Haskell), `ocaml`,
+`swi-prolog`, `sbcl` (Common Lisp), `clojure`, `racket`, `emacs-nox` (Emacs
+Lisp) e o `wabt`, que monta o *backend* WebAssembly. O `.NET` entra pela ação
+oficial, para o verificador em F#.
+
+O `wabt` merece nota: ele estava instalado no **trabalho errado** da CI, e por
+isso o *backend* WebAssembly **nunca era verificado** — enquanto o log exibia
+`wat2wasm --version` e fazia a cobertura *parecer* existir. Corrigido, com
+`FORGE_EXIGE=1` para que ausência de ferramenta passe a ser falha.]],
+      desenvolvimento = [[
+Nove implementações do mesmo verificador, em nove famílias de linguagem
+diferentes, conferidas contra o mesmo corpus de programas — os que devem
+passar e os que devem ser **rejeitados**, com a mensagem certa.
+
+A lição mais cara deste repositório foi sobre o próprio placar: ele dizia
+*"suite completa (39 verificacoes)"* quando já eram **57**. Um rótulo escrito
+à mão não acompanha o código, então hoje o número é **contado** e há guarda
+que falha se o rótulo e a contagem divergirem.]],
       itens_no_plano = 15,
       planejadas = 15,
       feitas = {
@@ -382,6 +424,26 @@ return {
 
     P03 = {
       nome = "otp-mesh",
+      ferramentas = [[
+Concorrência de verdade, medida: **700 mil processos supervisionados**. O
+alicerce é a plataforma BEAM (`erlef/setup-beam`), que dá Erlang, Elixir e
+Gleam — três linguagens sobre a mesma máquina virtual, o que permite comparar
+*linguagem* sem trocar de *runtime*. Go entra pela ação oficial como o
+contraponto de modelo (goroutines e canais contra o modelo de atores), Rust e
+Java pelo seu, e o **OpenTofu** descreve a infraestrutura de forma declarativa
+— é a alternativa livre ao Terraform, e a escolha dela é deliberada.
+
+Nenhuma dessas ferramentas simula carga: o número de processos é **criado e
+contado** na máquina que roda a suíte.]],
+      desenvolvimento = [[
+A afirmação central deste repositório é um número, e número exige medição.
+A suíte sobe os processos, supervisiona, mata, observa o reinício e **conta**
+— então o `700 mil` do título não é citação de documentação, é o que a sua
+máquina reportou.
+
+É o maior README do portfólio (mais de 1700 linhas) porque concorrência é
+onde a intuição falha mais, e cada afirmação vem com o experimento que a
+sustenta.]],
       itens_no_plano = 12,  -- inclui YAML, Dockerfile, Nix, Bash
       planejadas = 8,
       feitas = {
@@ -397,6 +459,28 @@ return {
     },
     P04 = {
       nome = "webstack",
+      ferramentas = [[
+A mesma *view* HTML gerada em catorze linguagens, e comparada com `cmp`.
+As ferramentas foram escolhidas para cobrir **modelos de execução
+diferentes** sobre a mesma tarefa: `php-cli` e `ruby` (interpretados),
+`crystal` (compilado com a sintaxe de Ruby), `python3-venv`, Node pela ação
+oficial, Dart pela `dart-lang/setup-dart`, e o **Haxe**, que compila *uma*
+fonte para **dois alvos** (JavaScript e PHP). O `php-mbstring` existe porque
+o alvo PHP do Haxe o exige — e o compilador sai com código 0 sem avisar que
+falta.
+
+O Haxe é a ferramenta que mais rendeu: ele devia provar "escreva uma vez,
+rode em qualquer lugar", e **provou o contrário**, com número.]],
+      desenvolvimento = [[
+Catorze implementações, uma referência, e igualdade **byte a byte** — sem
+tolerância, porque HTML ou bate ou não bate.
+
+E o achado foi onde elas **deixam** de bater: o alvo JavaScript do Haxe
+compila `Std.int` para `x | 0`, que é uma operação de **32 bits**, e a partir
+de **214.748.364.800 centavos** ele inverte o sinal — uma entrada positiva
+produz um total **negativo**, em silêncio, enquanto o alvo PHP acerta. Um
+centavo abaixo, os dois concordam. O limiar está medido num script que falha
+nas duas direções.]],
       itens_no_plano = 14,
       -- 12, e nao 11: o `planejadas` dizia 11 porque o GraphQL era OMITIDO da
       -- lista para nao contar duas vezes com o P10. Agora ele esta listado
@@ -532,6 +616,23 @@ return {
     },
     P05 = {
       nome = "datalab",
+      ferramentas = [[
+O mesmo modelo estatístico em várias linguagens, e **o que o algoritmo
+custa**. As ferramentas cobrem culturas distintas de computação numérica:
+Julia (`julia-actions/setup-julia`), R, Python científico, Scala/Spark,
+`maxima` para álgebra **simbólica** — que resolve exatamente o que as outras
+resolvem por aproximação — e `octave`, dialeto livre de MATLAB.
+
+A escolha do Maxima é o ponto: ter uma resposta **exata** ao lado das
+numéricas transforma "o resultado está certo" de opinião em comparação.]],
+      desenvolvimento = [[
+Não basta o modelo dar o mesmo número: o projeto mede **o custo** — tempo e
+memória — porque é isso que decide se um método serve fora do exemplo de
+brinquedo.
+
+E a comparação tem uma terceira voz deliberada: quando duas implementações
+numéricas concordam, elas podem estar erradas juntas. O resultado simbólico
+do Maxima não tem como errar do mesmo jeito.]],
       itens_no_plano = 11,
       planejadas = 10,
       feitas = {
@@ -612,6 +713,24 @@ return {
     },
     P06 = {
       nome = "gpu-arena",
+      ferramentas = [[
+O mesmo *kernel* de computação, executado onde dá — e este é o repositório
+que mais **declara o que não roda**. Sem GPU NVIDIA e sem máquina Apple,
+CUDA, Triton e Metal não executam, e isso está escrito, não escondido.
+
+O que roda, roda de verdade: `glslangValidator` e `spirv-tools` compilam e
+**validam** GLSL e HLSL para SPIR-V **sem placa de vídeo**, e `spirv-dis`
+desmonta o módulo para que afirmações sobre ele sejam `grep -c` em vez de
+promessa. OpenMP e C puro dão a base de comparação na CPU.]],
+      desenvolvimento = [[
+A honestidade aqui é o produto. Cada item traz um **nível declarado**:
+*executado*, *compilado e validado*, ou *não executável nesta máquina* — e o
+terceiro nunca é apresentado como os outros dois.
+
+Compilar sem executar parece pouco, mas não é vazio: um módulo SPIR-V
+validado prova que o código é *bem-formado* para a GPU, e a contagem de
+instruções de ponto flutuante no desmontado prova propriedades do kernel que
+nem a execução mostraria tão claramente.]],
       itens_no_plano = 9,
       planejadas = 8,  -- as 7 APIs de GPU mais o host em C
       feitas = {
@@ -659,6 +778,32 @@ return {
     },
     P07 = {
       nome = "engine",
+      ferramentas = [[
+Motor próprio contra Godot, comparados em **determinismo** — a única coisa
+medível numa comparação de motores. `g++` compila o motor, `godot3-server`
+roda a versão em GDScript **sem janela**, `lua5.4` é a quarta implementação e
+o sistema de *mods*, o `.NET 10` (ação oficial) é a quinta, e
+`glslang-tools` + `spirv-tools` compilam e validam os passos em GLSL e HLSL
+para SPIR-V.
+
+Cada ferramenta prova algo que as outras não: o `.NET` com
+`CheckForOverflowUnderflow` faz a aritmética **levantar** no estouro — é a
+única das cinco capaz de provar que *nenhuma multiplicação* estourou. O Lua
+é a única onde um `float` vazado é possível **e** detectável (`math.type`),
+porque `string.format("%d", 3.0)` imprime `3` e o vazamento seria invisível
+na comparação byte a byte.]],
+      desenvolvimento = [[
+Cinco implementações independentes, 600 *ticks*, e o mesmo estado **byte a
+byte**. O placar não é escrito à mão: ele é **contado** em tempo de execução,
+e vale `quatro` quando o Godot está ausente.
+
+Os *shaders* fazem **3 dos 4 passos** da simulação, e o motivo é o conteúdo:
+o passo 4 resolve colisões iterando pares em ordem lexicográfica, e troca de
+velocidades **não comuta** — invocações de *compute shader* não têm ordem
+definida, então é exatamente ali que paralelismo e determinismo se
+contradizem. O `frontend` HLSL do glslang não tem `int64_t`, o que forçou
+emular o produto em *limbs* de 16 bits — verificado contra `int64` nos
+**7299** pares reais.]],
       itens_no_plano = 7,
       planejadas = 6,
       feitas = {
@@ -802,6 +947,34 @@ return {
     },
     P08 = {
       nome = "tri-mobile",
+      ferramentas = [[
+Cinco implementações do mesmo núcleo de sincronização, e as ferramentas são
+os **toolchains reais de aplicativo móvel** — sem aparelho. `default-jdk` e
+`kotlin` dão o par Android (legado em Java, código novo em Kotlin, que num
+app real convivem de verdade); `gobjc` + `libgnustep-base-dev` dão
+Objective-C **sem Xcode**, com o Foundation do GNUstep; `swiftlang` dá Swift
+**em Linux**, do `apt`; e o Dart vem do repositório `apt` **oficial do
+Google**, porque o SDK não está no do Ubuntu.
+
+O GNUstep rende um achado próprio: o GCC implementou as adições de 2006 do
+Objective-C e **nunca** os literais `@[]`/`@{}` nem os blocos `^{ }`, que
+vieram do Clang em 2012. A diferença para o Objective-C de hoje não é de
+versão, é de **era** — e está medida recurso a recurso.]],
+      desenvolvimento = [[
+A pergunta que decide se o app presta é: *dois aparelhos que editaram
+offline e sincronizaram em **ordens diferentes** chegam ao mesmo estado?* Se
+a resposta for "quase sempre", o app perde dados em silêncio — o pior defeito
+possível num diário, porque ninguém percebe até precisar do histórico.
+
+A suíte prova independência de ordem em **20 permutações**, idempotência, e
+igualdade byte a byte entre as cinco. Há também uma implementação
+**deliberadamente defeituosa** que a suíte precisa **reprovar** — porque um
+verificador que nunca reprova nada não é evidência de nada.
+
+O achado: o spec fixa que preenchimento é *qualquer byte `≤ 0x20`*, e o
+`trim()` padrão das linguagens fecha **1 a 3** — só o do Java concorda. O
+spec foi escrito contra o comportamento de **uma** delas, e quem usasse a
+biblioteca erraria em três de quatro.]],
       itens_no_plano = 5,
       planejadas = 5,
       feitas = {
@@ -1012,6 +1185,33 @@ return {
     },
     P09 = {
       nome = "silicon",
+      ferramentas = [[
+Hardware descrito em três linguagens, **simulado sem FPGA**. `iverilog` e
+`verilator` simulam Verilog por dois caminhos independentes (dois simuladores
+que podem discordar, e a discordância seria o achado), `ghdl` simula VHDL, e
+`yosys` faz **prova formal de equivalência** por SAT — não comparação de
+amostras, mas demonstração para **todas** as entradas. `tcl` dirige essa
+prova, porque Tcl é a linguagem real de *tooling* de EDA.
+
+Para o firmware: `gcc-riscv64-unknown-elf` compila e `qemu-user` **executa**
+Assembly RISC-V na própria ISA. E `micropython` roda a mesma ALU no
+interpretador que caberia num microcontrolador.]],
+      desenvolvimento = [[
+4200 casos (5400 com o corpus completo), igualdade **exata** — a ALU é
+inteira, e inteiro ou bate ou não bate. A referência é em C, e há uma segunda
+em Python como **terceira voz**: se a referência em C tivesse um erro, as três
+descrições de hardware poderiam concordar com ela e estarem todas erradas
+juntas, com placar verde.
+
+O corpus inclui **seletores inválidos de propósito** (`0x9`, `0xf`), e a
+suíte **falha** se eles estiverem ausentes — porque o que a ALU faz diante de
+uma operação *indefinida* também é parte da especificação, e hardware que faz
+qualquer coisa ali é hardware não verificado.
+
+O MicroPython trouxe o eixo que o plano pedia, em bytes: o idioma normal do
+Python — acumular numa lista e `join` — **não cabe** no heap padrão
+(`MemoryError` em **48.600 bytes**, numa máquina com gigabytes livres), e a
+correção não foi aumentar o heap, foi trocar para fluxo.]],
       itens_no_plano = 10,
       planejadas = 8,
       feitas = {
@@ -1207,6 +1407,24 @@ return {
     },
     P10 = {
       nome = "query-lab",
+      ferramentas = [[
+A mesma pergunta respondida em oito linguagens sobre **três motores de
+dados**: `sqlite3` (embutido), `postgresql` (servidor) e processamento em
+arquivo. A escolha de ter três é o conteúdo — a mesma consulta em SQL não dá
+o mesmo plano, nem o mesmo custo, nem às vezes o mesmo resultado, e é aí que
+mora a surpresa.
+
+`jq` entra como a ferramenta de consulta sobre JSON, e GraphQL como a camada
+que reformula a pergunta. O ponto não é qual é mais rápido: é que *"a mesma
+pergunta"* é uma afirmação que precisa de verificação.]],
+      desenvolvimento = [[
+Oito implementações, uma resposta esperada, e comparação direta. O projeto
+não aceita "aproximadamente igual": agregação sobre os mesmos dados é
+determinística, e qualquer divergência é defeito ou achado — nunca ruído.
+
+O `roda.sh` **para o PostgreSQL do sistema antes de subir o seu**, para que a
+suíte não dependa do estado da sua máquina — essa é a diferença entre um teste
+e uma coincidência.]],
             -- 8 -> 9: o ROADMAP foi EMENDADO, e nao contornado. O projeto se
       -- propoe a comparar MODELOS DE DADOS, e faltava o quarto -- o
       -- documento, que e o mais comum em producao hoje. Lacuna do plano
@@ -1279,6 +1497,27 @@ return {
     },
     P11 = {
       nome = "chain",
+      ferramentas = [[
+O mesmo cofre em **Solidity e Vyper**, com *fuzzing* diferencial. As duas
+rodam na mesma EVM, então a comparação isola a **linguagem** — e o modelo de
+segurança diferente de cada uma é exatamente o que o `diff` revela.
+
+A ferramenta mais importante é a terceira: **`pari-gp`**, um sistema de
+álgebra computacional, serve de **autoridade aritmética**. Quando Solidity e
+Vyper concordam, podem estar errados juntos — aritmética de ponto fixo com
+divisão truncada é onde contratos perdem dinheiro. O PARI/GP calcula o valor
+**exato**, e não tem como errar do mesmo jeito.]],
+      desenvolvimento = [[
+Catorze casos dirigidos e **200 sequências de fuzzing semeado** (2000 na
+CI, com outra semente — porque reusar a semente é testar o mesmo caminho duas
+vezes). E **duas divergências são exigidas**: o Vyper *tem de* recusar laço
+ilimitado, e o cofre sem guarda *tem de* ser drenável. Um verificador que só
+confirma o que já funciona não mede nada.
+
+Este repositório era um esqueleto vazio até 2026-12-01. Três itens do plano
+(Move, Cairo, Rust/Solana) seguem pendentes, e o motivo está declarado: eles
+exigem **executar binários de toolchain baixados**, o que o ambiente de
+desenvolvimento nega por política de permissão — não por custo.]],
       itens_no_plano = 6,
       planejadas = 5,  -- o 6o item do plano e o harness diferencial, nao uma
                        -- linguagem: ele e Python, que ja conta no P05 e P10.
@@ -1350,6 +1589,29 @@ return {
 
     P12 = {
       nome = "toolbelt",
+      ferramentas = [[
+Este repositório é a **higiene do próprio portfólio**, e as ferramentas
+refletem isso. `lua5.4` roda o `registro.lua` e o `cobertura.lua`, que são a
+**fonte de verdade da contagem de linguagens** — inclusive do número que
+aparece neste bloco. `m4` gera regras de build por macro, `nix` dá o ambiente
+reprodutível, `tcl` e `expect` automatizam interação, e o
+`libreoffice-script-provider-python` dá **LibreOffice Basic** — que entrou no
+lugar do VBA, porque VBA exige Microsoft Office, que é **pago**, e a regra
+declarada é não usar nada pago.
+
+A macro **não** usa `Option VBASupport`, de propósito: o objetivo é a API
+nativa UNO, não VBA fingido.]],
+      desenvolvimento = [[
+O `cobertura.lua` não conta linguagens: ele **se recusa** a contar errado.
+Ele falha quando dois nomes diferem só por sufixo entre parênteses (o que já
+inflou a contagem de 92 para 93 de graça com `WebAssembly (WAT)`), e falha
+quando o comentário *"Faltam X"* de um projeto lista algo que está na lista
+de feitos ao lado.
+
+Essa segunda guarda achou **três projetos** contraditórios na primeira rodada
+— e pegou a **omissão do próprio autor** vinte minutos depois de ter sido
+escrita. Prosa ao lado de lista descola, sempre; a guarda obriga as duas a
+andarem juntas.]],
       itens_no_plano = 16,  -- inclui Makefile, Nix, Dockerfile, YAML, HCL
       -- 11 linguagens: as 10 previstas mais o LibreOffice Basic, que entrou no
       -- lugar do VBA.
@@ -1447,7 +1709,39 @@ return {
       },
     },
     P13 = {
-      nome = "legacy",
+      nome = "legacy-bridge",  -- o nome do repositorio no GitHub, e ele
+                              -- ESTAVA ERRADO: dizia "legacy".
+                              --
+                              -- Treze dos catorze nomes casavam com o
+                              -- diretorio e com o repo remoto; este nao.
+                              -- Quem achou foi o apresenta.lua, que usa
+                              -- `nome` para montar o caminho do README e
+                              -- o link para o GitHub -- e reportou
+                              -- "README ausente: ../p13-legacy/README.md".
+                              --
+                              -- O campo nunca tinha sido USADO para
+                              -- resolver um caminho antes; so aparecia no
+                              -- relatorio, onde um nome errado passa.
+                              -- Dado que ninguem consome nao e verificado.
+      ferramentas = [[
+A ponte com o legado, e as ferramentas são **as linguagens que ainda rodam
+folha de pagamento no mundo real**: `gnucobol` compila COBOL, `regina-rexx`
+dá REXX, `fp-compiler` dá Pascal, `algol68g` dá **Algol 68** — o ancestral de
+quase tudo — e o `.NET` (ação oficial) representa o lado migrado.
+`postgresql` e `sqlite3` guardam os dados dos dois lados.
+
+Nenhuma dessas escolhas é nostalgia: o ponto é que migração de legado se
+verifica comparando **saída**, e para comparar saída é preciso o sistema
+antigo **rodando**.]],
+      desenvolvimento = [[
+O lote em COBOL e o lote migrado produzem o **mesmo arquivo**, byte a byte.
+É a única forma honesta de dizer que uma migração está correta — "revisamos o
+código" não é verificação.
+
+O repositório carrega uma correção minha registrada: eu havia **comitado o
+`.Random.seed`** do R, um artefato que muda a cada execução e deixava o
+repositório sujo a toda rodada, escondendo mudança de verdade. Está
+`gitignore`d e removido do índice, com a causa escrita.]],
       itens_no_plano = 11,
       planejadas = 11,
       feitas = {
@@ -1602,6 +1896,26 @@ return {
     },
     P14 = {
       nome = "first-code",
+      ferramentas = [[
+A mesma lição, seis linguagens, pensada para quem está começando — e as
+ferramentas foram escolhidas por **clareza pedagógica**, não por modernidade.
+`ucblogo` dá Logo com gráficos de tartaruga (e `xvfb` permite renderizar
+**sem monitor**, na CI), `fp-compiler` dá Pascal, `gm2` dá **GNU Modula-2** —
+a linguagem desenhada *para ensinar* estrutura — e `nodejs`/`npm` dão o
+JavaScript que o aluno encontrará depois.
+
+O `xvfb` é o detalhe que torna isso verificável: sem ele, "o Logo desenha" é
+uma afirmação sobre uma janela que ninguém viu.]],
+      desenvolvimento = [[
+Seis implementações da mesma lição, com uma trilha de leitura para quem
+nunca programou — e a verificação é a mesma dos outros treze repositórios,
+sem desconto por ser material introdutório.
+
+A razão de existir é dizer o que linguagem de ensino resolve e o que ela
+esconde: a tartaruga do Logo ensina coordenadas e repetição sem sintaxe no
+caminho, e o Modula-2 obriga a declarar o que o Python deixa implícito. São
+decisões de projeto de **linguagem**, não acidentes — e o repositório as
+nomeia.]],
       itens_no_plano = 6,
       planejadas = 6,
       feitas = {

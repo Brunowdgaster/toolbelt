@@ -254,6 +254,54 @@ if [[ " ${FERRAMENTAS[*]} " == *" lua "* ]]; then
   fi
 fi
 
+# ------------------------------------------------------- apresenta.lua
+# O bloco "Sobre este repositorio" de cada um dos 14 READMEs e GERADO deste
+# registro, nao escrito a mao -- porque prosa ao lado de lista descola, e este
+# portfolio ja pagou por isso varias vezes (rotulos de CI parados, "os cinco
+# portes" com dez no disco, "Faltam Kotlin" com Kotlin pronto trinta linhas
+# acima).
+#
+# Esta secao e a guarda: se alguem editar o bloco a mao, ou se o registro
+# mudar sem regerar, o --confere FALHA e diz quais READMEs descolaram.
+if [ -n "${LUA:-}" ]; then
+  echo
+  echo "lua/apresenta.lua -- o bloco de apresentacao dos 14 READMEs"
+  echo
+
+  "$LUA" lua/apresenta.lua lua/registro.lua P07 >/dev/null 2>&1
+  igual "gera o bloco de um projeto" "0" "$?"
+
+  "$LUA" lua/apresenta.lua lua/registro.lua --todos >/dev/null 2>&1
+  igual "gera os 14" "0" "$?"
+
+  # Um projeto SEM os campos novos tem de ser recusado: gerar um texto
+  # generico no lugar seria pior que a ausencia, porque pareceria documentado.
+  cat > build/sem_campos.lua <<'LUAFIM'
+return {
+  projetos = {
+    P01 = { nome = "x", itens_no_plano = 1, planejadas = 1, feitas = { "C" } },
+  },
+}
+LUAFIM
+  "$LUA" lua/apresenta.lua build/sem_campos.lua P01 >/dev/null 2>&1
+  igual "RECUSA projeto sem o campo 'ferramentas'" "66" "$?"
+
+  # E a guarda de verdade, que so da para rodar onde os repos vizinhos
+  # existem. Na CI eles nao existem, e isso e DECLARADO em vez de pulado em
+  # silencio.
+  if [ -d ../p01-metal-vm ] && [ -d ../p14-first-code ]; then
+    if "$LUA" lua/apresenta.lua lua/registro.lua --confere .. >build/ap.txt 2>&1
+    then
+      ok "os 14 blocos estao em dia com o registro"
+    else
+      bad "algum README descolou do registro"
+      head -6 build/ap.txt | sed 's/^/        /'
+    fi
+  else
+    ok "(repos vizinhos ausentes; o --confere roda no clone completo)"
+  fi
+fi
+
 # ------------------------------------------------------------------- raku
 if [[ " ${FERRAMENTAS[*]} " == *" raku "* ]]; then
   echo
