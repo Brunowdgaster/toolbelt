@@ -24,8 +24,8 @@ jobs:
           sudo apt-get update -qq
           # perl e gawk ja vem na imagem; lua5.4 nao.
           # ocaml entra porque o roteiro do Expect dirige o toplevel dele.
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
-            lua5.4 rakudo expect ocaml groovy
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install --no-install-recommends -y -qq \
+            lua5.4 rakudo expect ocaml groovy < /dev/null
           perl -e 'print "perl $]\n"'
           awk 'BEGIN { print "awk", PROCINFO["version"] }'
           lua5.4 -e 'print(_VERSION)'
@@ -48,7 +48,7 @@ jobs:
           # --no-install-recommends para nao trazer a interface grafica
           # inteira: o que importa e o motor de calculo e o interpretador
           # Basic, e os dois rodam headless.
-          sudo apt-get install -y -qq --no-install-recommends             libreoffice-core libreoffice-calc libreoffice-script-provider-python
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends             libreoffice-core libreoffice-calc libreoffice-script-provider-python < /dev/null
           # Falha ALTO se nao instalou. Sem isto a suite PULARIA a secao do
           # Basic e passaria verde tendo verificado menos do que diz.
           soffice --version

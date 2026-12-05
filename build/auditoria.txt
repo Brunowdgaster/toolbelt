@@ -1,0 +1,16 @@
+PASSOS 15
+RUIM ferramentas de maquina: montador, emulador, build :: --no-install-recommends
+RUIM as linguagens dos portes da VM :: --no-install-recommends
+RUIM os compiladores dos dez portes do verificador :: --no-install-recommends
+RUIM os tres interpretes da pilha web :: --no-install-recommends
+RUIM as linguagens de analise de dados :: --no-install-recommends
+RUIM OpenCL em CPU, e as ferramentas de shader :: --no-install-recommends
+RUIM o motor de jogo em modo servidor :: --no-install-recommends
+RUIM Kotlin e Objective-C :: --no-install-recommends
+RUIM as ferramentas de hardware e o alvo RISC-V :: --no-install-recommends
+RUIM os dois bancos e o jq :: --no-install-recommends
+RUIM a autoridade aritmetica :: --no-install-recommends
+RUIM as linguagens das ferramentas :: --no-install-recommends
+RUIM as linguagens de mainframe e as de migracao :: --no-install-recommends
+RUIM as linguagens de ensino :: --no-install-recommends
+RUIM o Lua do verificador de cobertura :: --no-install-recommends

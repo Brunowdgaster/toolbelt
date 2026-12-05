@@ -36,7 +36,7 @@ set -uo pipefail
 
 cd "$(dirname "$0")"
 
-FERRAMENTAS=(perl awk lua raku tcl nix groovy par basic)
+FERRAMENTAS=(perl awk lua raku tcl nix groovy par basic m4)
 [ $# -gt 0 ] && FERRAMENTAS=("$@")
 
 passou=0
@@ -633,6 +633,74 @@ if [[ " ${FERRAMENTAS[*]} " == *" basic "* ]]; then
     igual "MsgBox só no caminho de erro de configuração" "1" "$n_msgbox"
 
     rm -rf "$dir_ods"
+  fi
+fi
+
+# --------------------------------------------------------------------- m4
+if [[ " ${FERRAMENTAS[*]} " == *" m4 "* ]]; then
+  echo
+  echo "m4/apt.m4 — as três regras de apt, em um lugar em vez de 34"
+
+  if ! command -v m4 >/dev/null 2>&1; then
+    printf '  %s
+' "pulado: m4 ausente"
+  else
+    # O confere.sh faz as duas coisas: confere o GERADOR e AUDITA os 15
+    # repositorios irmaos. A auditoria depende dos irmaos estarem ao lado, o
+    # que vale no desenvolvimento e NAO na CI, onde so este repositorio e
+    # clonado. Entao a parte do gerador e exigida sempre, e a auditoria so
+    # quando os irmaos existem.
+    saida_m4=$(./m4/confere.sh 2>&1)
+
+    if printf '%s' "$saida_m4" | grep -q 'o m4 expandiu os passos'; then
+      ok "o m4 expande os 15 passos declarados"
+    else
+      bad "o m4 não expandiu" "$(printf '%s' "$saida_m4" | head -3)"
+    fi
+
+    # A guarda que o grep PEGA: em m4, macro indefinida sai como TEXTO
+    # literal com codigo 0 -- nao e erro nem aviso, e `m4 -E` tambem da zero.
+    if printf '%s' "$saida_m4" | grep -q 'nenhuma macro ficou pendente'; then
+      ok "nenhuma macro ficou pendente na saída (em m4 isso não é erro)"
+    else
+      bad "sobrou macro não expandida"
+    fi
+
+    # A guarda que o grep NAO pega, e que por isso parseia YAML de verdade:
+    # um titulo com dois-pontos gerou YAML invalido sem nenhuma macro
+    # pendente, e o m4 saiu com zero.
+    if printf '%s' "$saida_m4" | grep -q 'parseiam como YAML e carregam as 3 regras'; then
+      ok "os 15 passos parseiam como YAML e carregam as 3 regras"
+    else
+      bad "a conferência estrutural falhou"           "$(printf '%s' "$saida_m4" | grep -i 'yaml' | head -2)"
+    fi
+
+    # O MUTANTE: tira so a linha da flag e DEIXA o comentario que a menciona.
+    #
+    # Ele existe porque PASSOU pela primeira versao da guarda: o bloco `run`
+    # gerado explica as tres regras em comentarios, e a conferencia procurava
+    # a string em qualquer lugar do bloco -- casando a propria documentacao.
+    # Uma guarda assim fica verde exatamente quando o texto explicativo esta
+    # bem escrito.
+    saida_mut=$(./m4/confere.sh --mutante 2>&1); ret_mut=$?
+    if [ $ret_mut -eq 0 ]        && printf '%s' "$saida_mut" | grep -q 'foi DETECTADO'; then
+      ok "o mutante sem a flag é detectado (a guarda não casa o comentário)"
+    else
+      bad "o mutante passou: a guarda não mede nada"           "$(printf '%s' "$saida_mut" | tail -2)"
+    fi
+
+    # A auditoria dos irmaos, quando eles estao ao lado.
+    if [ -d ../p01-metal-vm ] && [ -d ../p13-legacy-bridge ]; then
+      if printf '%s' "$saida_m4" | grep -q 'instalacoes apt do portfolio carregam as 3 regras'; then
+        n_apt=$(printf '%s' "$saida_m4" | grep -oE 'as [0-9]+ instalacoes'                 | grep -oE '[0-9]+')
+        ok "as $n_apt instalações apt dos 15 repositórios carregam as 3 regras"
+      else
+        bad "há instalação apt sem as 3 regras"             "$(printf '%s' "$saida_m4" | grep 'NAO carregam' | head -1)"
+      fi
+    else
+      printf '  %s
+' "pulado: os repositórios irmãos não estão ao lado"
+    fi
   fi
 fi
 

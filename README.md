@@ -8,7 +8,7 @@ bash verifica.sh          # todas as ferramentas, nas duas direções
 bash verifica.sh perl     # só essa
 ```
 
-> **Status:** 11 linguagens, com **49 testes** POSIX + 9 Windows. O VBA foi
+> **Status:** 12 linguagens, com **54 testes** POSIX + 9 Windows. O VBA foi
 > **substituído por LibreOffice Basic** (livre), declarado como dialeto
 > diferente — ver [LibreOffice Basic](#basiccoberturabas--a-planilha-que-confere-a-propria-conta).
 
@@ -27,6 +27,7 @@ delas corrigiram erros meus na primeira execução.
 | `nix/flake.nix` | Nix | os ambientes dos projetos, declarados | montei 25 toolchains à mão, e **nada disso estava declarado em lugar nenhum** |
 | `groovy/relatorio.groovy` | Groovy | a saída dos verificadores em JUnit XML | 61 verificações do portfólio são **texto**, e nenhum painel de CI sabe lê-las |
 | `pwsh/Audita-Repos.ps1` + `bash/audita-repos.sh` | PowerShell + Bash | cada repositório tem o mínimo? | os 5 repositórios **divergiram**, e a auditoria à mão é impossível de manter |
+| `m4/apt.m4` + `m4/confere.sh` | m4 | as três regras de instalação apt, em um lugar | **34 de 34** instalações apt do portfólio não as tinham, e uma delas me travou **25 minutos** |
 | `ahk/Verifica-Ambiente.ahk` | AutoHotkey | o que no desktop do Windows contamina a medição | o `calibra.sh` do P03 detecta o **efeito** e não pode dizer a **causa** |
 | `basic/Cobertura.bas` | LibreOffice Basic | a cobertura como planilha **auditável** | o número que importa não é a soma das colunas, e numa planilha a fórmula fica à vista |
 
@@ -613,6 +614,110 @@ os valores **pré-auditoria** — eu corrigi o README do P03 para ~912x e ~66x e
 esqueci o índice.
 
 Número publicado sem dispersão ao lado é número que ninguém revisita.
+
+## `m4/apt.m4` — as três regras de apt, em um lugar em vez de 34
+
+### O problema, medido antes de escrever uma linha
+
+Os 15 repositórios do portfólio tinham **34 invocações de `apt-get install`**
+nos workflows de CI. A medição:
+
+```
+ 5 de 34  usavam --no-install-recommends
+ 0 de 34  usavam < /dev/null
+ 0 de 34  tinham as TRÊS regras
+```
+
+Nenhuma das 34 quebrava a CI. **Uma quebrou**, e o custo foi medido: o
+`emacs-nox` do P02 **recomenda o Postfix**, um servidor de correio, cujo
+`debconf` abre um diálogo de configuração. Num processo sem TTY ele não falha —
+ele **espera**. O download já havia terminado e o `apt` ficou parado **25
+minutos** sem nenhuma saída, enquanto eu procurava um problema de rede que não
+existia.
+
+As três regras, cada uma com o motivo:
+
+| regra | o que impede |
+|---|---|
+| `--no-install-recommends` | o `emacs-nox` arrastar o Postfix |
+| `DEBIAN_FRONTEND=noninteractive` | o `debconf` abrir o diálogo que travou 25 min |
+| `< /dev/null` | cinto e suspensório: se algo ainda ler `stdin`, recebe EOF e **falha** em vez de bloquear a CI inteira |
+
+Depois de aplicar: **34 de 34**, em 13 repositórios. Rode
+`./m4/confere.sh` para reauditar.
+
+### Por que m4, e não um script
+
+O produto é **texto para colar num YAML**, e nenhum dos 15 repositórios pode
+depender de uma ferramenta deste projeto para que a CI dele rode. Um gerador em
+Python exigiria que o passo fosse produzido na hora, ou que o repositório
+importasse algo — e **um workflow que depende de outro repositório para se
+montar é pior que a duplicação que ele resolve**.
+
+O m4 gera o texto uma vez, o texto vai commitado em cada CI, e a CI não sabe
+que o m4 existe. É o que um processador de macro **é**: expansão de texto antes
+de qualquer execução — a mesma relação que o `cpp` tem com o C.
+
+E ele já estava instalado. **Não houve nada a instalar** para este item do
+portfólio, e não há nada a desinstalar.
+
+### O achado: em m4, nome de macro errado não é erro
+
+```console
+$ printf 'FOO(1)
+' | m4 ; echo $?
+FOO(1)
+0
+```
+
+Uma macro indefinida **não é erro nem aviso**: sai como **texto literal**, com
+código de saída **0**. E `m4 -E`, que promete tornar avisos fatais, **também dá
+zero** — porque isto nem chega a ser aviso.
+
+Para um gerador de YAML a consequência seria séria: escrever `PACOTES(...)` em
+vez de `PACOTE(...)` produziria um arquivo com aquela linha dentro, que a CI
+executaria como comando. O gerador "funcionaria" e o defeito apareceria só na
+CI. O `confere.sh` procura, na saída, qualquer coisa com forma de macro não
+expandida — **a linguagem não oferece nada melhor, então a guarda é externa.**
+
+### E o segundo modo de falha silenciosa, que o grep não pegaria
+
+A primeira versão emitia `- name: $1` **sem aspas**, e um dos títulos tem
+dois-pontos:
+
+```yaml
+      - name: ferramentas de maquina: montador, emulador, build
+```
+
+Isso é **YAML inválido** — `mapping values are not allowed here` —, não tem
+nenhuma macro pendente, e o `m4` **saiu com código 0**. O grep do parágrafo
+acima não acusaria nada.
+
+Por isso o `confere.sh` **não grepa** a saída: ele a **parseia** com um parser
+de YAML de verdade. Um gerador de texto estruturado cuja guarda é textual
+verifica a forma que **ele mesmo escolheu**, e não a que o consumidor exige.
+
+### E o mutante que passou: a guarda casava a própria documentação
+
+O bloco `run` gerado **explica** as três regras em comentários de shell, e as
+menciona pelo nome. A primeira versão da conferência procurava
+`"--no-install-recommends"` em qualquer lugar do bloco.
+
+O mutante tira **só a linha da flag** e **deixa o comentário**. Ele
+**passou**:
+
+```
+  ok    os 15 passos gerados parseiam como YAML e carregam as 3 regras
+  FALHA o mutante passou: a guarda nao mede nada
+```
+
+Uma guarda que casa a própria documentação fica verde **exatamente quando o
+texto explicativo está bem escrito** — e quanto melhor eu documentasse a flag,
+menos a guarda mediria. Corrigido: a conferência descarta as linhas de
+comentário e olha só o **comando**.
+
+É a quarta mutação deste portfólio que mediu a guarda em vez do código, e a
+primeira em que o defeito era **o próprio texto explicativo**.
 
 ## `ahk/Verifica-Ambiente.ahk` — a outra metade do calibrador
 

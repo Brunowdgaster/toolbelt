@@ -1,0 +1,14 @@
+TOTAL 34 34
+REPO p01-metal-vm 2 2
+REPO p02-forge-lang 11 11
+REPO p04-webstack 1 1
+REPO p05-datalab 2 2
+REPO p06-gpu-arena 1 1
+REPO p08-tri-mobile 2 2
+REPO p09-silicon 2 2
+REPO p10-query-lab 2 2
+REPO p11-chain 1 1
+REPO p12-toolbelt 2 2
+REPO p13-legacy-bridge 6 6
+REPO p14-first-code 1 1
+REPO poliglota 1 1

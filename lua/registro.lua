@@ -955,7 +955,7 @@ return {
 
     P12 = {
       nome = "toolbelt",
-      itens_no_plano = 15,  -- inclui Makefile, Nix, Dockerfile, YAML, HCL
+      itens_no_plano = 16,  -- inclui Makefile, Nix, Dockerfile, YAML, HCL
       -- 11 linguagens: as 10 previstas mais o LibreOffice Basic, que entrou no
       -- lugar do VBA.
       --
@@ -964,8 +964,61 @@ return {
       -- headless, e cobre o mesmo terreno -- mas e OUTRO DIALETO, e esta
       -- rotulado como tal. A macro NAO usa Option VBASupport, de proposito:
       -- o objetivo e a API nativa UNO, nao VBA fingido.
-      planejadas = 11,
+      planejadas = 12,
       feitas = {
+        "m4",  -- m4/apt.m4 + m4/confere.sh: as TRES REGRAS de instalacao
+               -- apt, em um lugar em vez de 34.
+               --
+               -- O PROBLEMA, MEDIDO ANTES DE ESCREVER: os 15 repositorios
+               -- tinham 34 invocacoes de apt-get install nos workflows.
+               -- Cinco usavam --no-install-recommends, ZERO usavam
+               -- < /dev/null, ZERO tinham as tres. Depois de aplicar: 34/34
+               -- em treze repositorios.
+               --
+               -- Nenhuma das 34 quebrava a CI. UMA quebrou, e o custo foi
+               -- medido: o emacs-nox do p02 RECOMENDA o Postfix, cujo debconf
+               -- abre um dialogo. Num processo sem TTY ele nao falha -- ele
+               -- ESPERA. O download ja tinha terminado e o apt ficou parado
+               -- 25 MINUTOS sem nenhuma saida, enquanto eu procurava um
+               -- problema de rede que nao existia.
+               --
+               -- POR QUE m4 E NAO UM SCRIPT: o produto e TEXTO para colar num
+               -- YAML, e nenhum dos 15 repositorios pode depender de uma
+               -- ferramenta deste projeto para que a CI dele rode. Um workflow
+               -- que depende de outro repositorio para se montar e pior que a
+               -- duplicacao que ele resolve. O m4 gera uma vez, o texto vai
+               -- commitado, e a CI nao sabe que o m4 existe -- que e o que um
+               -- processador de macro E: expansao antes de qualquer execucao,
+               -- a mesma relacao do cpp com o C.
+               --
+               -- E nao houve NADA A INSTALAR: o m4 ja estava presente. Nada a
+               -- desinstalar no fim.
+               --
+               -- ACHADO 1: em m4, nome de macro errado NAO E ERRO.
+               --     printf 'FOO(1)' | m4  ->  FOO(1), codigo 0
+               -- Macro indefinida sai como TEXTO LITERAL. E `m4 -E`, que
+               -- promete tornar avisos fatais, tambem da zero -- porque isto
+               -- nem chega a ser aviso. Escrever PACOTES() em vez de PACOTE()
+               -- produziria uma linha daquelas dentro do YAML, que a CI
+               -- executaria como comando.
+               --
+               -- ACHADO 2, QUE O GREP NAO PEGARIA: a primeira versao emitia
+               -- `- name: $1` sem aspas, e um titulo tem dois-pontos. Saiu
+               -- YAML INVALIDO, sem nenhuma macro pendente, com o m4 em
+               -- codigo 0. Por isso a guarda PARSEIA em vez de grepar: um
+               -- gerador de texto estruturado cuja guarda e textual verifica a
+               -- forma que ELE escolheu, nao a que o consumidor exige.
+               --
+               -- ACHADO 3, O MUTANTE QUE PASSOU: o bloco run gerado EXPLICA
+               -- as tres regras em comentarios e as menciona pelo nome, e a
+               -- primeira versao da guarda procurava a string em qualquer
+               -- lugar do bloco. O mutante que tira SO a linha da flag e
+               -- DEIXA o comentario passou. Uma guarda que casa a propria
+               -- documentacao fica verde exatamente quando o texto
+               -- explicativo esta bem escrito -- quanto melhor eu
+               -- documentasse a flag, menos ela mediria. Quarta mutacao deste
+               -- portfolio a medir a guarda em vez do codigo, e a primeira em
+               -- que o defeito era o PROPRIO TEXTO EXPLICATIVO.
         "Perl", -- lint_medicoes.pl: numero publicado sem dispersao ao lado
         "AWK",  -- estatistica.awk: faixa, dispersao e a regra de decisao
         "Lua",  -- cobertura.lua: esta propria conta

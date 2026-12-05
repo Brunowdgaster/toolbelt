@@ -1,0 +1,226 @@
+      - name: "ferramentas de maquina: montador, emulador, build"
+        run: |
+          # as sete implementacoes da VM precisam de dois alvos cruzados e do qemu
+          # para executa-los na maquina de CI, que e x86
+          #
+          # As tres flags abaixo nao sao estilo. Ver m4/apt.m4 no p12-toolbelt:
+          #   --no-install-recommends : o emacs-nox arrasta o Postfix sem ela
+          #   DEBIAN_FRONTEND=...     : o debconf do Postfix abriu um dialogo e
+          #                             travou um processo sem TTY por 25 min
+          #   < /dev/null             : se algo ainda ler stdin, recebe EOF e
+          #                             falha, em vez de bloquear a CI inteira
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+              binutils gcc-aarch64-linux-gnu gcc-riscv64-linux-gnu qemu-user cmake < /dev/null
+
+      - name: "as linguagens dos portes da VM"
+        run: |
+          # um compilador por porte. O wabt e para a versao em WebAssembly, que e
+          # escrita a mao em WAT e precisa do wat2wasm
+          #
+          # As tres flags abaixo nao sao estilo. Ver m4/apt.m4 no p12-toolbelt:
+          #   --no-install-recommends : o emacs-nox arrasta o Postfix sem ela
+          #   DEBIAN_FRONTEND=...     : o debconf do Postfix abriu um dialogo e
+          #                             travou um processo sem TTY por 25 min
+          #   < /dev/null             : se algo ainda ler stdin, recebe EOF e
+          #                             falha, em vez de bloquear a CI inteira
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+              nim gnat ldc clang cmake g++ binutils wabt gforth < /dev/null
+
+      - name: "os compiladores dos dez portes do verificador"
+        run: |
+          # dez linguagens, cinco delas Lisps. O emacs-nox E O MOTIVO das tres
+          # flags: ele recomenda o Postfix, cujo debconf travou um processo sem
+          # TTY por 25 minutos
+          #
+          # As tres flags abaixo nao sao estilo. Ver m4/apt.m4 no p12-toolbelt:
+          #   --no-install-recommends : o emacs-nox arrasta o Postfix sem ela
+          #   DEBIAN_FRONTEND=...     : o debconf do Postfix abriu um dialogo e
+          #                             travou um processo sem TTY por 25 min
+          #   < /dev/null             : se algo ainda ler stdin, recebe EOF e
+          #                             falha, em vez de bloquear a CI inteira
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+              ghc ocaml swi-prolog-nox racket sbcl clojure emacs-nox mlton guile-3.0 mit-scheme < /dev/null
+
+      - name: "os tres interpretes da pilha web"
+        run: |
+          # as tres implementacoes do mesmo servidor, comparadas entre si
+          #
+          # As tres flags abaixo nao sao estilo. Ver m4/apt.m4 no p12-toolbelt:
+          #   --no-install-recommends : o emacs-nox arrasta o Postfix sem ela
+          #   DEBIAN_FRONTEND=...     : o debconf do Postfix abriu um dialogo e
+          #                             travou um processo sem TTY por 25 min
+          #   < /dev/null             : se algo ainda ler stdin, recebe EOF e
+          #                             falha, em vez de bloquear a CI inteira
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+              php-cli ruby python3-venv < /dev/null
+
+      - name: "as linguagens de analise de dados"
+        run: |
+          # sete ambientes numericos sobre o mesmo conjunto de dados. O maxima e
+          # algebra simbolica, e entra para conferir o resultado numerico
+          #
+          # As tres flags abaixo nao sao estilo. Ver m4/apt.m4 no p12-toolbelt:
+          #   --no-install-recommends : o emacs-nox arrasta o Postfix sem ela
+          #   DEBIAN_FRONTEND=...     : o debconf do Postfix abriu um dialogo e
+          #                             travou um processo sem TTY por 25 min
+          #   < /dev/null             : se algo ainda ler stdin, recebe EOF e
+          #                             falha, em vez de bloquear a CI inteira
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+              python3-numpy r-base-core octave gfortran gretl sqlite3 maxima < /dev/null
+
+      - name: "OpenCL em CPU, e as ferramentas de shader"
+        run: |
+          # nao ha GPU na CI: o pocl executa OpenCL na CPU. Os shaders GLSL e HLSL
+          # sao COMPILADOS e nao executados, que e o que glslang e spirv fazem
+          #
+          # As tres flags abaixo nao sao estilo. Ver m4/apt.m4 no p12-toolbelt:
+          #   --no-install-recommends : o emacs-nox arrasta o Postfix sem ela
+          #   DEBIAN_FRONTEND=...     : o debconf do Postfix abriu um dialogo e
+          #                             travou um processo sem TTY por 25 min
+          #   < /dev/null             : se algo ainda ler stdin, recebe EOF e
+          #                             falha, em vez de bloquear a CI inteira
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+              pocl-opencl-icd opencl-headers ocl-icd-opencl-dev clinfo glslang-tools spirv-tools < /dev/null
+
+      - name: "o motor de jogo em modo servidor"
+        run: |
+          # a variante -server e necessaria porque a CI nao tem tela; a versao normal do
+          # godot3 abre janela e falha
+          #
+          # As tres flags abaixo nao sao estilo. Ver m4/apt.m4 no p12-toolbelt:
+          #   --no-install-recommends : o emacs-nox arrasta o Postfix sem ela
+          #   DEBIAN_FRONTEND=...     : o debconf do Postfix abriu um dialogo e
+          #                             travou um processo sem TTY por 25 min
+          #   < /dev/null             : se algo ainda ler stdin, recebe EOF e
+          #                             falha, em vez de bloquear a CI inteira
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+              godot3-server < /dev/null
+
+      - name: "Kotlin e Objective-C"
+        run: |
+          # as duas linguagens principais do projeto. O GNUstep e o que permite
+          # compilar Objective-C fora do macOS
+          #
+          # As tres flags abaixo nao sao estilo. Ver m4/apt.m4 no p12-toolbelt:
+          #   --no-install-recommends : o emacs-nox arrasta o Postfix sem ela
+          #   DEBIAN_FRONTEND=...     : o debconf do Postfix abriu um dialogo e
+          #                             travou um processo sem TTY por 25 min
+          #   < /dev/null             : se algo ainda ler stdin, recebe EOF e
+          #                             falha, em vez de bloquear a CI inteira
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+              kotlin gobjc libgnustep-base-dev < /dev/null
+
+      - name: "as ferramentas de hardware e o alvo RISC-V"
+        run: |
+          # dois simuladores Verilog, um de VHDL e um sintetizador. O ghdl aqui usa
+          # o backend MCODE, que NAO produz binario -- o -e analisa e o -r
+          # executa, e por isso o Makefile usa arquivo-marca
+          #
+          # As tres flags abaixo nao sao estilo. Ver m4/apt.m4 no p12-toolbelt:
+          #   --no-install-recommends : o emacs-nox arrasta o Postfix sem ela
+          #   DEBIAN_FRONTEND=...     : o debconf do Postfix abriu um dialogo e
+          #                             travou um processo sem TTY por 25 min
+          #   < /dev/null             : se algo ainda ler stdin, recebe EOF e
+          #                             falha, em vez de bloquear a CI inteira
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+              verilator iverilog ghdl yosys tcl gcc-riscv64-unknown-elf qemu-user < /dev/null
+
+      - name: "os dois bancos e o jq"
+        run: |
+          # o mesmo esquema nos dois motores, mais o jq para conferir os planos de
+          # execucao em JSON
+          #
+          # As tres flags abaixo nao sao estilo. Ver m4/apt.m4 no p12-toolbelt:
+          #   --no-install-recommends : o emacs-nox arrasta o Postfix sem ela
+          #   DEBIAN_FRONTEND=...     : o debconf do Postfix abriu um dialogo e
+          #                             travou um processo sem TTY por 25 min
+          #   < /dev/null             : se algo ainda ler stdin, recebe EOF e
+          #                             falha, em vez de bloquear a CI inteira
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+              sqlite3 postgresql postgresql-client jq < /dev/null
+
+      - name: "a autoridade aritmetica"
+        run: |
+          # inteiros exatos e ILIMITADOS contra os dois contratos EVM. Com
+          # --no-install-recommends ele deixa de fora quatro pacotes de tabelas
+          # de teoria de numeros sem uso aqui
+          #
+          # As tres flags abaixo nao sao estilo. Ver m4/apt.m4 no p12-toolbelt:
+          #   --no-install-recommends : o emacs-nox arrasta o Postfix sem ela
+          #   DEBIAN_FRONTEND=...     : o debconf do Postfix abriu um dialogo e
+          #                             travou um processo sem TTY por 25 min
+          #   < /dev/null             : se algo ainda ler stdin, recebe EOF e
+          #                             falha, em vez de bloquear a CI inteira
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+              pari-gp < /dev/null
+
+      - name: "as linguagens das ferramentas"
+        run: |
+          # uma linguagem por ferramenta. O LibreOffice entra porque o VBA nao e
+          # livre, e o Basic dele e o dialeto livre mais proximo
+          #
+          # As tres flags abaixo nao sao estilo. Ver m4/apt.m4 no p12-toolbelt:
+          #   --no-install-recommends : o emacs-nox arrasta o Postfix sem ela
+          #   DEBIAN_FRONTEND=...     : o debconf do Postfix abriu um dialogo e
+          #                             travou um processo sem TTY por 25 min
+          #   < /dev/null             : se algo ainda ler stdin, recebe EOF e
+          #                             falha, em vez de bloquear a CI inteira
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+              lua5.4 rakudo expect ocaml groovy libreoffice-core libreoffice-calc libreoffice-script-provider-python < /dev/null
+
+      - name: "as linguagens de mainframe e as de migracao"
+        run: |
+          # o COBOL e a especificacao executavel; os outros sao as migracoes. O
+          # algol68g e a unica linguagem aqui SEM tipo decimal nenhum
+          #
+          # As tres flags abaixo nao sao estilo. Ver m4/apt.m4 no p12-toolbelt:
+          #   --no-install-recommends : o emacs-nox arrasta o Postfix sem ela
+          #   DEBIAN_FRONTEND=...     : o debconf do Postfix abriu um dialogo e
+          #                             travou um processo sem TTY por 25 min
+          #   < /dev/null             : se algo ainda ler stdin, recebe EOF e
+          #                             falha, em vez de bloquear a CI inteira
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+              gnucobol algol68g regina-rexx fp-compiler postgresql postgresql-client sqlite3 bc < /dev/null
+
+      - name: "as linguagens de ensino"
+        run: |
+          # o xvfb nao e linguagem: o ucblogo desenha, e sem tela virtual ele falha
+          # em vez de desenhar para o nada
+          #
+          # As tres flags abaixo nao sao estilo. Ver m4/apt.m4 no p12-toolbelt:
+          #   --no-install-recommends : o emacs-nox arrasta o Postfix sem ela
+          #   DEBIAN_FRONTEND=...     : o debconf do Postfix abriu um dialogo e
+          #                             travou um processo sem TTY por 25 min
+          #   < /dev/null             : se algo ainda ler stdin, recebe EOF e
+          #                             falha, em vez de bloquear a CI inteira
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+              fp-compiler ucblogo xvfb nodejs npm < /dev/null
+
+      - name: "o Lua do verificador de cobertura"
+        run: |
+          # o poliglota nao tem codigo proprio alem do indice; o lua5.4 roda o
+          # cobertura.lua do p12, que e a fonte de verdade da contagem
+          #
+          # As tres flags abaixo nao sao estilo. Ver m4/apt.m4 no p12-toolbelt:
+          #   --no-install-recommends : o emacs-nox arrasta o Postfix sem ela
+          #   DEBIAN_FRONTEND=...     : o debconf do Postfix abriu um dialogo e
+          #                             travou um processo sem TTY por 25 min
+          #   < /dev/null             : se algo ainda ler stdin, recebe EOF e
+          #                             falha, em vez de bloquear a CI inteira
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+              lua5.4 < /dev/null
