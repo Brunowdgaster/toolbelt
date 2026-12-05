@@ -253,6 +253,45 @@ return {
       itens_no_plano = 11,
       planejadas = 10,
       feitas = {
+        "Maxima",  -- maxima/exato.mac: NAO e a 14a implementacao a comparar
+                   -- entre pares. E o EIXO.
+                   --
+                   -- As treze eram comparadas entre si, com tolerancia
+                   -- declarada, porque ponto flutuante de 64 bits nao soma
+                   -- associativamente. Pergunta certa para "elas concordam?",
+                   -- mas concordancia nao e correcao: se as treze
+                   -- compartilhassem um erro, a concordancia seria perfeita e
+                   -- o resultado errado.
+                   --
+                   -- O Maxima resolve o mesmo OLS em racionais EXATOS. Os
+                   -- dados sao decimais exatos; lidos como fracoes, a solucao
+                   -- fechada sai sem um unico arredondamento:
+                   -- b0 = 1233/1400 = 0,880714285714285714...
+                   --
+                   -- O detalhe que faz isso funcionar: dec2rat trabalha sobre
+                   -- a STRING. `read_matrix` leria 4.1 como double, e
+                   -- `rationalize` daria o exato DAQUELE FLOAT --
+                   -- 4,0999999999999996447..., nao 41/10. O erro entraria
+                   -- antes da primeira conta.
+                   --
+                   -- O ACHADO: a escolha de algoritmo e invisivel ate deixar
+                   -- de ser. No caso bem condicionado (k~22) as familias
+                   -- QR/SVD e equacoes normais sao INDISTINGUIVEIS (fator
+                   -- 0,75 -- as normais chegam a ser melhores). No
+                   -- mal-condicionado as normais sao 360 000 vezes piores,
+                   -- porque formar XtX eleva ao QUADRADO o numero de
+                   -- condicao. A suite verifica as DUAS metades; um limiar
+                   -- comum pegaria so a segunda e contaria a historia errada.
+                   --
+                   -- Efeito colateral honesto: o esperado/bem.json guardado
+                   -- divergia do exato no 13o digito. Continua dentro da
+                   -- tolerancia e segue valido -- mas "esperado" ali significa
+                   -- "o que uma implementacao produziu", nao "o valor certo".
+                   --
+                   -- Entra tambem como substituto livre do Wolfram, que o
+                   -- plano previa junto com MATLAB/SAS/Stata: tres pagos, o
+                   -- quarto exige cadastro. Mas a vaga se justifica pelo que
+                   -- so ele faz, nao por ser traducao.
         "Fortran", -- modelo.f90: os DOIS algoritmos, a mao, no mesmo arquivo
         "R",       -- modelo.R: a formula como objeto de primeira classe
         "Octave",  -- modelo.m: algebra linear como sintaxe (dialeto MATLAB)
