@@ -805,6 +805,48 @@ return {
       itens_no_plano = 5,
       planejadas = 5,
       feitas = {
+        "Swift",  -- swift/Sincroniza.swift: o nucleo pela QUARTA vez, e
+                  -- identico ao Java byte a byte nos 8 cenarios na primeira
+                  -- rodada, com as tres propriedades valendo.
+                  --
+                  -- `swiftlang` 6.1.3 do apt do Ubuntu. Sem Xcode, sem
+                  -- SwiftUI, sem IPA -- o nucleo de juncao e a unica parte
+                  -- verificavel sem aparelho, e o repositorio declara isso.
+                  --
+                  -- ESTE ITEM ESTAVA MARCADO COMO BLOQUEADO POR ERRO MEU. A
+                  -- declaracao da suite dizia "faltam Swift (sem toolchain
+                  -- gratuito aqui)", e era falso: o pacote esta no apt,
+                  -- livre e sem cadastro. Classifiquei sem rodar
+                  -- `apt-cache policy`.
+                  --
+                  -- O QUE SO O SWIFT ACRESCENTA: o terceiro dado da
+                  -- divergencia de trim() que o c08 mede. O spec fixa
+                  -- "preenchimento e qualquer byte <= 0x20", e:
+                  --
+                  --   Java   trim()                       remove 0x01  SIM
+                  --   Kotlin trim()                       remove 0x01  nao
+                  --   Swift  .trimmingCharacters(.whitespaces)         nao
+                  --
+                  -- `.whitespaces` e um conjunto UNICODE, e 0x01 nao e
+                  -- espaco em Unicode. Medido: o valor cru de 7 bytes sai
+                  -- com 5 pelo spec e com 7 pela biblioteca. Entao o trim
+                  -- de biblioteca do Swift esta ERRADO para este spec, e o
+                  -- apara() e uma desigualdade sobre bytes escrita a mao --
+                  -- uma desigualdade nao pode discordar de si mesma.
+                  --
+                  -- E UMA ARMADILHA QUE E SO DELE: `Character` em Swift e um
+                  -- extended grapheme cluster. A mesma string "e" + U+0301
+                  -- da QUATRO contagens:
+                  --
+                  --   s.count (graphemes)      1
+                  --   s.unicodeScalars.count   2
+                  --   s.utf16.count            2
+                  --   s.utf8.count             3
+                  --
+                  -- Num formato de largura fixa em BYTES isso decide o
+                  -- parse: Java corta por code unit UTF-16, C por byte,
+                  -- Swift por grapheme. Por isso o leLog() trabalha em
+                  -- [UInt8] e nunca indexa String por Character.
         "Objective-C",  -- objc/sincroniza.m: o par do Java, o iOS legado.
                         -- Tambem identico byte a byte nos 8 cenarios.
                         --
@@ -886,7 +928,18 @@ return {
                  -- A correcao foi tirar a promessa, nao fingir o teste.
       },
       --
-      -- Faltam Swift e Dart.
+      -- Falta Dart, e ele nao esta bloqueado: ja conta no P04
+      -- (view.dart), entao fecha-lo aqui nao sobe as distintas.
+      --
+      -- E A GUARDA DO "Faltam" PEGOU A MINHA PROPRIA OMISSAO, vinte
+      -- minutos depois de eu a escrever: esta linha dizia "Faltam Swift
+      -- e Dart" logo depois de eu ter acrescentado o Swift em `feitas`,
+      -- no mesmo bloco, na mesma sessao. Pela segunda vez no mesmo dia.
+      --
+      -- Isso nao e um elogio a guarda e sim a prova da necessidade dela:
+      -- eu sabia que o defeito existia, eu tinha acabado de escrever o
+      -- codigo que o detecta, e cometi o defeito de novo na edicao
+      -- seguinte. Prosa ao lado de lista descola, sempre.
       --
       -- ESTE COMENTARIO ESTAVA ERRADO DE DUAS FORMAS, e ficou verde por
       -- muitas rodadas. Ele dizia:
