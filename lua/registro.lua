@@ -1207,9 +1207,69 @@ return {
     },
     P14 = {
       nome = "first-code",
-      itens_no_plano = 5,
-      planejadas = 5,
+      itens_no_plano = 6,
+      planejadas = 6,
       feitas = {
+        "Modula-2",  -- modula2/licoes.mod: as cinco licoes, identicas a
+                     -- referencia na primeira execucao.
+                     --
+                     -- POR QUE AQUI: o Modula-2 (1978) e literalmente a
+                     -- linguagem que Wirth escreveu DEPOIS do Pascal (1970),
+                     -- na ETH, PARA ENSINAR. O projeto ja tem Pascal, entao o
+                     -- par nao e "mais uma linguagem": e a progressao de
+                     -- conceitos do proprio curriculo, aplicada ao projetista
+                     -- em vez do aluno.
+                     --
+                     -- A AFIRMACAO QUE EU ERREI. Escrevi no cabecalho que `/`
+                     -- sobre INTEGER era ERRO DE TIPO no Modula-2,
+                     -- transportando a regra do Pascal. Medido:
+                     --
+                     --     360 DIV 7 = 51
+                     --     360 /   7 = 51      <-- compila, sem aviso
+                     --
+                     -- E a verdade e PIOR para uma linguagem de ensino que a
+                     -- afirmacao falsa: o operador que o aluno escreve por
+                     -- INSTINTO trunca em silencio, e nada avisa. Por isso
+                     -- existe modula2/afirmacoes.sh, que mede cada item da
+                     -- comparacao com o Pascal num programa minimo -- e a
+                     -- suite EXIGE 360/7 = 51, para que um gm2 futuro que
+                     -- passe a avisar mude a cor do teste em vez de deixar o
+                     -- README errado.
+                     --
+                     -- O QUE O gm2 DE FATO RECUSA, medido:
+                     --   END com o nome errado                    RECUSA
+                     --   'frente' tendo definido 'Frente'         RECUSA
+                     --   dois FROM IMPORT do mesmo nome           RECUSA
+                     --   RETURN sem valor em funcao com resultado RECUSA
+                     --   RETURN com valor em proc sem resultado   RECUSA
+                     --
+                     -- Os quatro primeiros sao o ponto da linguagem: todo
+                     -- bloco fecha com o NOME e o compilador CONFERE. E a
+                     -- resposta de Wirth ao erro mais comum do Pascal --
+                     -- begin/end desbalanceados que compilam e fecham o bloco
+                     -- no lugar errado.
+                     --
+                     -- O "name clash" merece nota: importar o mesmo nome de
+                     -- dois modulos e ERRO, nao sombreamento silencioso --
+                     -- que e o que um `using namespace` do C++ ou um
+                     -- `import *` do Python fariam calados.
+                     --
+                     -- OS NEGATIVOS DISCORDAM DE OUTRA LINGUAGEM DAQUI:
+                     --     -7 DIV 2 = -3   (trunca para zero, nao piso)
+                     --     -7 MOD 2 = -1   (sinal do dividendo)
+                     -- O MOD DISCORDA do Algol 68 do p13, onde da 1 (sempre
+                     -- nao-negativo), e CONCORDA com o C e o SMOD da EVM. Tres
+                     -- linguagens da mesma familia, tres respostas. Nenhuma
+                     -- licao usa negativo -- esta medido porque foi procurado.
+                     --
+                     -- ACHADO DE EMPACOTAMENTO: a biblioteca existe em CINCO
+                     -- dialetos paralelos (m2pim, m2iso, m2log, m2min, m2cor)
+                     -- e os modulos NAO sao os mesmos -- NumberIO em m2pim,
+                     -- WholeStr em m2iso, Conversions em m2log. Converter
+                     -- texto em inteiro tem nome, assinatura e modulo
+                     -- diferentes em cada um. E a fragmentacao historica da
+                     -- linguagem em nome de diretorio: a norma ISO saiu em
+                     -- 1996, dezoito anos depois dela.
         "Pascal",   -- licoes.pas: a referencia, com aviso tratado como erro
         "Logo",     -- licoes.lg: openwrite/setwrite porque o build e so grafico
         "Scratch",  -- gera.py + simula.py: .sb3 gerado E interpretado aqui
