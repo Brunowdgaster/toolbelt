@@ -70,6 +70,25 @@ local NUM = {
 }
 local function numero(n) return NUM[n] or tostring(n) end
 
+-- Ordinal por extenso, e a posicao do projeto na lista ORDENADA de ids --
+-- nao o numero do PNN. Os dois coincidem hoje (P01 e o primeiro), mas sao
+-- coisas diferentes: se um projeto fosse removido do registro, o PNN
+-- continuaria o mesmo e a posicao mudaria. O titulo mostra o PNN, que e a
+-- chave estavel; o texto mostra a posicao, que e o que se le em voz alta.
+local ORD = {
+  "primeiro", "segundo", "terceiro", "quarto", "quinto", "sexto", "sétimo",
+  "oitavo", "nono", "décimo", "décimo primeiro", "décimo segundo",
+  "décimo terceiro", "décimo quarto", "décimo quinto",
+}
+local function ordinal(n) return ORD[n] or ("número " .. tostring(n)) end
+
+local function posicao(id)
+  for k, v in ipairs(ids) do
+    if v == id then return k end
+  end
+  return 0
+end
+
 -- ------------------------------------------------------------------- o bloco
 
 local function exige(p, id, campo)
@@ -99,16 +118,22 @@ local function bloco(id)
 
   w(INICIO)
   w("")
-  w("## Sobre este repositório")
+  -- A NUMERACAO FICA NO TITULO, nao so no texto. Ela nao e decoracao: e a
+  -- chave que liga este repositorio ao `ROADMAP.md` e ao `CONTEXTO.md` do
+  -- indice, onde o plano, o que falta e o motivo estao por PNN.
+  --
+  -- Sem ela, quem chega aqui por uma busca ve "um de catorze" e nao tem como
+  -- descobrir QUAL dos catorze, nem achar o planejamento correspondente.
+  w(string.format("## Sobre este repositório — **%s de %d**", id, #ids))
   w("")
   w(string.format(
-    "Este é **um de %s repositórios** de um portfólio cuja finalidade é " ..
-    "demonstrar", numero(#ids)))
-  w("domínio do **maior número possível de linguagens de programação** — hoje")
+    "Este é o **projeto %s — `%s`**, o %s de **%s** repositórios de um",
+    id, p.nome, ordinal(posicao(id)), numero(#ids)))
+  w("portfólio cuja finalidade é demonstrar domínio do **maior número possível")
   w(string.format(
-    "**%d linguagens distintas**, e cada uma **verificada por execução**, não",
+    "de linguagens de programação** — hoje **%d linguagens distintas**, e cada",
     n_distintas))
-  w("por aparecer numa lista.")
+  w("uma **verificada por execução**, não por aparecer numa lista.")
   w("")
   w("O que isso quer dizer, concretamente: nenhuma linguagem entra na contagem")
   w("por ter um arquivo no repositório. Ela entra quando existe uma suíte que a")
@@ -121,7 +146,9 @@ local function bloco(id)
     "O índice — o plano dos %s projetos, o ambiente completo e a contagem",
     numero(#ids)))
   w("auditável — está em")
-  w(string.format("**[%s](https://github.com/%s/%s)**.", INDICE, USUARIO, INDICE))
+  w(string.format("**[%s](https://github.com/%s/%s)**, onde este repositório",
+    INDICE, USUARIO, INDICE))
+  w(string.format("aparece como **%s**.", id))
   w("")
   -- as linguagens deste projeto
   local fs = {}
