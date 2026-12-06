@@ -29,6 +29,17 @@ return {
   projetos = {
     P01 = {
       nome = "metal-vm",
+      em_poucas_palavras = [[
+**Um programa que executa outros programas.**
+
+Um computador só entende as instruções do seu próprio processador. Uma
+*máquina virtual* é um programa que **finge ser um processador**: ela lê uma
+lista de instruções simplificadas — chamada *bytecode* — e as executa uma por
+uma. É assim que Java e Python funcionam por baixo.
+
+Aqui essa máquina foi escrita **dez vezes, em dez linguagens diferentes**. As
+dez têm de executar o mesmo programa e chegar ao mesmo resultado — e um
+programa confere isso, em vez de alguém confiar.]],
       ferramentas = [[
 Dez compiladores, um por porte, e **nenhum deles escolhido por gosto**: cada
 um existe porque responde a uma pergunta sobre modelo de memória. Do `apt`
@@ -204,6 +215,20 @@ Essa divergência é mantida e documentada, não corrigida: ela é o conteúdo.]
 
     P02 = {
       nome = "forge-lang",
+      em_poucas_palavras = [[
+**Uma linguagem de programação criada do zero.**
+
+Quando você escreve um programa, algo precisa ler o texto que você digitou,
+conferir se ele faz sentido e traduzi-lo para instruções que a máquina
+executa. Esse "algo" é um **compilador**, e é ele que está aqui.
+
+A linguagem criada tem uma característica incomum: você **nunca precisa dizer
+se uma coisa é número ou texto** — o compilador descobre sozinho, e reclama se
+você se contradisser. O que ele produz roda na máquina virtual do projeto
+**P01**, sem alteração.
+
+E o mesmo verificador foi escrito **nove vezes**, em nove linguagens, porque
+*"meu compilador funciona"* só vale se outra implementação concordar.]],
       ferramentas = [[
 Uma linguagem funcional com inferência de tipos, e **nove verificadores
 independentes** do mesmo algoritmo — porque "meu type-checker funciona" só
@@ -424,6 +449,21 @@ que falha se o rótulo e a contagem divergirem.]],
 
     P03 = {
       nome = "otp-mesh",
+      em_poucas_palavras = [[
+**Um servidor que atende muita gente ao mesmo tempo — e a pergunta é
+quanta.**
+
+Pense num aplicativo de mensagens onde todos veem quem está online. Cada
+pessoa conectada ocupa um pedacinho do servidor. A pergunta prática é: **quantas
+cabem antes de tudo cair?**
+
+A resposta aqui é **700 mil ao mesmo tempo, num notebook comum** — e o número
+não foi copiado de documentação: ele é criado e contado na máquina que roda o
+teste.
+
+A segunda pergunta é o que acontece quando as coisas dão errado. O teste
+**mata 30% das conexões de uma vez**, e o sistema tem de se reorganizar sozinho
+sem perder as outras.]],
       ferramentas = [[
 Concorrência de verdade, medida: **700 mil processos supervisionados**. O
 alicerce é a plataforma BEAM (`erlef/setup-beam`), que dá Erlang, Elixir e
@@ -459,6 +499,20 @@ sustenta.]],
     },
     P04 = {
       nome = "webstack",
+      em_poucas_palavras = [[
+**A mesma página da web, gerada por catorze linguagens diferentes.**
+
+A página é simples de propósito: uma **tabela de orçamento**, com itens,
+valores e um total. O que não é simples é a exigência — as catorze versões têm
+de produzir um resultado **idêntico caractere por caractere**.
+
+Isso parece burocracia, e é justamente o contrário: é onde as diferenças
+aparecem. Cada linguagem arredonda, formata número e trata texto do seu jeito,
+e essas escolhas ficam invisíveis até duas delas discordarem.
+
+Uma delas discordou. O achado está documentado: a mesma fonte, compilada para
+dois destinos, passa a devolver um total **negativo** a partir de um valor
+exato — de uma entrada positiva.]],
       ferramentas = [[
 A mesma *view* HTML gerada em catorze linguagens, e comparada com `cmp`.
 As ferramentas foram escolhidas para cobrir **modelos de execução
@@ -616,6 +670,19 @@ nas duas direções.]],
     },
     P05 = {
       nome = "datalab",
+      em_poucas_palavras = [[
+**Traçar a linha que melhor passa por uma nuvem de pontos.**
+
+É a ferramenta mais básica de análise de dados: você tem medições espalhadas e
+quer a tendência. Isso se chama **regressão linear**, e está por baixo de
+previsão de vendas, de preço de imóvel e de quase todo gráfico com uma seta.
+
+Aqui a mesma conta é feita em várias linguagens — das usadas por estatísticos
+às usadas em engenharia — e o projeto confere duas coisas: se todas chegam ao
+mesmo número, e **quanto cada uma custa** em tempo e memória.
+
+A segunda pergunta é a que costuma ser ignorada, e é a que decide se um método
+serve fora do exemplo de brinquedo.]],
       ferramentas = [[
 O mesmo modelo estatístico em várias linguagens, e **o que o algoritmo
 custa**. As ferramentas cobrem culturas distintas de computação numérica:
@@ -713,6 +780,21 @@ do Maxima não tem como errar do mesmo jeito.]],
     },
     P06 = {
       nome = "gpu-arena",
+      em_poucas_palavras = [[
+**A mesma conta, feita por uma placa de vídeo.**
+
+Uma placa de vídeo não é mais rápida que o processador por ser "melhor": ela é
+diferente. Em vez de fazer uma conta muito rápido, ela faz **milhares de contas
+iguais ao mesmo tempo**. O programinha que roda nela se chama *kernel* — nada a
+ver com o kernel do Linux.
+
+Escrever esse programinha exige uma linguagem própria, e existem várias,
+incompatíveis entre si. Aqui o mesmo cálculo foi escrito em várias delas.
+
+**Esta máquina não tem placa NVIDIA nem é um Mac**, e esse é o ponto deste
+repositório: ele separa o que **executou de verdade**, o que apenas **compilou
+e foi validado**, e o que **não roda aqui** — e nunca apresenta o terceiro como
+se fosse o primeiro.]],
       ferramentas = [[
 O mesmo *kernel* de computação, executado onde dá — e este é o repositório
 que mais **declara o que não roda**. Sem GPU NVIDIA e sem máquina Apple,
@@ -778,6 +860,21 @@ nem a execução mostraria tão claramente.]],
     },
     P07 = {
       nome = "engine",
+      em_poucas_palavras = [[
+**A parte de um jogo que decide onde as coisas estão.**
+
+Num jogo, a cada quadro algo precisa calcular para onde cada objeto se moveu,
+no que ele bateu e como quicou. Essa parte é a **física**, e ela é o motor do
+jogo tanto quanto o desenho na tela.
+
+A pergunta que este projeto faz é: **se você rodar a mesma partida duas vezes,
+com os mesmos comandos, acontece exatamente a mesma coisa?** Isso se chama
+*determinismo*, e é o que permite salvar um replay, ou jogar online sem que as
+duas telas discordem. Quando falta, o bug é invisível até a partida importar.
+
+Cinco implementações independentes — incluindo uma na engine **Godot** e duas
+que rodam dentro de uma placa de vídeo — precisam chegar ao **mesmo estado,
+byte a byte**, depois de 600 quadros.]],
       ferramentas = [[
 Motor próprio contra Godot, comparados em **determinismo** — a única coisa
 medível numa comparação de motores. `g++` compila o motor, `godot3-server`
@@ -947,6 +1044,24 @@ emular o produto em *limbs* de 16 bits — verificado contra `int64` nos
     },
     P08 = {
       nome = "tri-mobile",
+      em_poucas_palavras = [[
+**Um aplicativo que funciona sem internet — e o problema que isso cria.**
+
+Um diário de treino no celular precisa funcionar na academia, onde o sinal
+falha. Então cada aparelho anota as coisas **localmente** e sincroniza depois.
+Isso se chama *offline-first*.
+
+E aí aparece o problema de verdade: **dois aparelhos editaram a mesma coisa
+sem rede, cada um à sua maneira. Quando eles se encontram, qual versão vale?**
+
+Se a regra que decide isso tiver qualquer falha, o aplicativo **apaga treinos
+em silêncio** — e ninguém percebe até precisar do histórico. É o pior defeito
+possível num diário.
+
+Este repositório resolve exatamente essa regra, e a escreve **cinco vezes**,
+nas cinco linguagens reais de aplicativo móvel. As cinco têm de chegar ao
+mesmo estado final — inclusive quando a sincronização acontece em **ordens
+diferentes**.]],
       ferramentas = [[
 Cinco implementações do mesmo núcleo de sincronização, e as ferramentas são
 os **toolchains reais de aplicativo móvel** — sem aparelho. `default-jdk` e
@@ -1185,6 +1300,24 @@ biblioteca erraria em três de quatro.]],
     },
     P09 = {
       nome = "silicon",
+      em_poucas_palavras = [[
+**A peça que faz as contas dentro de um processador.**
+
+Todo processador tem, lá no fundo, um circuito que soma, subtrai e compara
+números. Ele se chama **ALU** (*unidade lógico-aritmética*), e é a peça sobre a
+qual todo o resto é construído.
+
+Circuito não se programa: ele se **descreve**. Existem linguagens só para
+isso, e elas vêm de duas culturas de engenharia diferentes que quase não
+conversam.
+
+Aqui a mesma ALU é descrita **três vezes**, nessas três linguagens, e um
+programa confere se as três fazem a **mesma conta**: 5400 operações, e o
+resultado precisa bater **exatamente** — número inteiro ou bate ou não bate.
+
+Para duas delas o projeto vai além de testar: ele **prova matematicamente** que
+são equivalentes para **todas** as entradas possíveis, não só para as 5400
+testadas.]],
       ferramentas = [[
 Hardware descrito em três linguagens, **simulado sem FPGA**. `iverilog` e
 `verilator` simulam Verilog por dois caminhos independentes (dois simuladores
@@ -1407,6 +1540,22 @@ correção não foi aumentar o heap, foi trocar para fluxo.]],
     },
     P10 = {
       nome = "query-lab",
+      em_poucas_palavras = [[
+**A mesma pergunta feita a um banco de dados, de oito jeitos.**
+
+A pergunta é concreta: *dentro de uma rede de pessoas, quem são os amigos de
+amigos que movimentaram dinheiro?* Qualquer rede social ou banco faz esse tipo
+de consulta o tempo todo.
+
+O que muda é **como** você pergunta. Existem linguagens de consulta
+diferentes, e três maneiras bem distintas de guardar os dados: em tabelas, em
+grafo (pontos ligados por linhas) e em formato de documento.
+
+Aqui a mesma pergunta é escrita em **oito linguagens**, sobre os três modelos,
+e todas têm de devolver **a mesma resposta** — verificado por programa.
+
+O interessante não é qual é mais rápida: é que *"a mesma pergunta"* é uma
+afirmação que precisa ser provada, e às vezes não se sustenta.]],
       ferramentas = [[
 A mesma pergunta respondida em oito linguagens sobre **três motores de
 dados**: `sqlite3` (embutido), `postgresql` (servidor) e processamento em
@@ -1497,6 +1646,23 @@ e uma coincidência.]],
     },
     P11 = {
       nome = "chain",
+      em_poucas_palavras = [[
+**Um programa que guarda dinheiro e não pode ser consertado depois.**
+
+Um *contrato inteligente* é um programa que vive numa blockchain. Ele recebe e
+devolve dinheiro de verdade, e tem uma característica brutal: **depois de
+publicado, não dá para corrigir**. Um erro de arredondamento vira prejuízo
+permanente.
+
+Aqui um "cofre" simples — que aceita depósitos e saques — é escrito **duas
+vezes**, em duas linguagens diferentes com filosofias de segurança opostas, e
+as duas são executadas **no mesmo estado, lado a lado**, com milhares de
+sequências de operações sorteadas.
+
+E há uma **terceira voz**: um sistema de álgebra que calcula o valor
+**exato**. Porque quando as duas versões concordam, elas podem estar erradas
+**juntas** — e aritmética com casas decimais truncadas é exatamente onde
+contratos perdem dinheiro.]],
       ferramentas = [[
 O mesmo cofre em **Solidity e Vyper**, com *fuzzing* diferencial. As duas
 rodam na mesma EVM, então a comparação isola a **linguagem** — e o modelo de
@@ -1589,6 +1755,24 @@ desenvolvimento nega por política de permissão — não por custo.]],
 
     P12 = {
       nome = "toolbelt",
+      em_poucas_palavras = [[
+**As ferramentas que cuidam do próprio portfólio.**
+
+Este é o único dos catorze cujo "usuário" é o portfólio em si. Ele faz o
+trabalho chato que, se fosse feito à mão, estaria errado: **conta as
+linguagens** de todos os projetos, confere se o plano e a realidade combinam, e
+audita os arquivos de automação dos outros treze repositórios.
+
+E o mais importante: ele **se recusa a contar errado**. Se dois nomes de
+linguagem forem a mesma coisa escrita de dois jeitos, ele falha em vez de
+somar os dois. Se um projeto disser *"falta X"* numa linha e listar X como
+pronto na linha de cima, ele falha e aponta o arquivo.
+
+Essa última guarda, ao ser escrita, encontrou **três projetos** com esse
+defeito — e pegou o erro do próprio autor vinte minutos depois.
+
+Cada ferramenta está na linguagem que é a escolha natural daquele terreno, e
+não na mais moderna.]],
       ferramentas = [[
 Este repositório é a **higiene do próprio portfólio**, e as ferramentas
 refletem isso. `lua5.4` roda o `registro.lua` e o `cobertura.lua`, que são a
@@ -1723,6 +1907,23 @@ andarem juntas.]],
                               -- resolver um caminho antes; so aparecia no
                               -- relatorio, onde um nome errado passa.
                               -- Dado que ninguem consome nao e verificado.
+      em_poucas_palavras = [[
+**Programas de banco escritos nos anos 1970, e como trocá-los sem quebrar
+nada.**
+
+Bancos, folhas de pagamento e sistemas de governo ainda rodam, hoje, código
+escrito em **COBOL** décadas atrás. Ele funciona, ninguém mais quer mexer, e
+substituí-lo é arriscado por um motivo simples: **como provar que o programa
+novo faz exatamente o que o velho fazia?**
+
+"A gente revisou o código" não é prova.
+
+Aqui um processamento bancário em lote é escrito em COBOL — com os arquivos de
+largura fixa da época — e **reescrito em linguagens modernas**. A prova é que
+os dois produzem **o mesmo arquivo de saída, byte por byte**.
+
+O projeto também usa linguagens que foram padrão e hoje quase ninguém
+conhece, porque é exatamente com elas que o problema real aparece.]],
       ferramentas = [[
 A ponte com o legado, e as ferramentas são **as linguagens que ainda rodam
 folha de pagamento no mundo real**: `gnucobol` compila COBOL, `regina-rexx`
@@ -1896,6 +2097,22 @@ repositório sujo a toda rodada, escondendo mudança de verdade. Está
     },
     P14 = {
       nome = "first-code",
+      em_poucas_palavras = [[
+**Como se ensina alguém a programar pela primeira vez.**
+
+A ideia é antiga e boa: dar à pessoa uma **tartaruga** que anda e desenha na
+tela. "Ande 100 passos, vire 90 graus, repita 4 vezes" desenha um quadrado — e
+a pessoa aprende repetição e coordenadas **sem gastar atenção com sintaxe**.
+
+Aqui há cinco lições com essa progressão, e cada uma é escrita em **seis
+linguagens criadas para ensinar**, separadas por quarenta anos de história —
+de uma dos anos 1960 às de arrastar blocos com o mouse, de hoje.
+
+As seis têm de produzir **o mesmo desenho**, conferido por programa.
+
+E o repositório diz o que cada uma resolve **e o que ela esconde**: a tartaruga
+ensina sem atrapalhar, mas certas linguagens obrigam a declarar coisas que
+outras deixam implícitas — e isso é decisão de projeto, não acidente.]],
       ferramentas = [[
 A mesma lição, seis linguagens, pensada para quem está começando — e as
 ferramentas foram escolhidas por **clareza pedagógica**, não por modernidade.

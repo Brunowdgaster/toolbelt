@@ -4,10 +4,35 @@
 
 ## Sobre este repositório — **P12 de 14**
 
-Este é o **projeto P12 — `toolbelt`**, o décimo segundo de **catorze** repositórios de um
-portfólio cuja finalidade é demonstrar domínio do **maior número possível
-de linguagens de programação** — hoje **102 linguagens distintas**, e cada
+### O que este projeto faz
+
+**As ferramentas que cuidam do próprio portfólio.**
+
+Este é o único dos catorze cujo "usuário" é o portfólio em si. Ele faz o
+trabalho chato que, se fosse feito à mão, estaria errado: **conta as
+linguagens** de todos os projetos, confere se o plano e a realidade combinam, e
+audita os arquivos de automação dos outros treze repositórios.
+
+E o mais importante: ele **se recusa a contar errado**. Se dois nomes de
+linguagem forem a mesma coisa escrita de dois jeitos, ele falha em vez de
+somar os dois. Se um projeto disser *"falta X"* numa linha e listar X como
+pronto na linha de cima, ele falha e aponta o arquivo.
+
+Essa última guarda, ao ser escrita, encontrou **três projetos** com esse
+defeito — e pegou o erro do próprio autor vinte minutos depois.
+
+Cada ferramenta está na linguagem que é a escolha natural daquele terreno, e
+não na mais moderna.
+
+### Por que ele existe
+
+Este é o **projeto P12 — `toolbelt`**, o décimo segundo de **catorze projetos** de um portfólio
+cuja finalidade é demonstrar domínio do **maior número possível de
+linguagens de programação** — hoje **102 linguagens distintas**, e cada
 uma **verificada por execução**, não por aparecer numa lista.
+
+São catorze projetos em **quinze repositórios**: o décimo quinto é o **índice**, que guarda o
+plano, o ambiente e a contagem do conjunto — e não é um projeto.
 
 O que isso quer dizer, concretamente: nenhuma linguagem entra na contagem
 por ter um arquivo no repositório. Ela entra quando existe uma suíte que a

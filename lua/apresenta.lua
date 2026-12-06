@@ -110,6 +110,22 @@ local function bloco(id)
     io.stderr:write("ERRO: projeto desconhecido: " .. tostring(id) .. "\n")
     os.exit(64)
   end
+  -- O `em_poucas_palavras` e o campo mais importante dos tres, e foi o
+  -- ultimo a existir -- porque o defeito que ele conserta so apareceu quando
+  -- alguem perguntou se um leigo entenderia os READMEs.
+  --
+  -- A resposta era NAO em oito dos catorze. As primeiras frases pressupunham
+  -- o terreno: "processo BEAM", "contrapressao por descarte", "inferencia de
+  -- Hindley-Milner", "ALU", "RV32I", "EVM", "kernel" (que nao e o do Linux).
+  --
+  -- E o bloco gerado nao resolvia: ele explicava o PORTFOLIO e listava as
+  -- LINGUAGENS. Quem nao sabe o que e uma ALU lia "P09 de 14, oito
+  -- linguagens" e continuava sem saber o que o projeto faz.
+  --
+  -- Entao este campo vem PRIMEIRO, antes do paragrafo do portfolio, e e
+  -- obrigatorio como os outros dois: um texto generico no lugar pareceria
+  -- explicado sem explicar nada.
+  local poucas = exige(p, id, "em_poucas_palavras")
   local ferramentas = exige(p, id, "ferramentas")
   local desenvolvimento = exige(p, id, "desenvolvimento")
 
@@ -126,14 +142,25 @@ local function bloco(id)
   -- descobrir QUAL dos catorze, nem achar o planejamento correspondente.
   w(string.format("## Sobre este repositório — **%s de %d**", id, #ids))
   w("")
+  w("### O que este projeto faz")
+  w("")
+  w(poucas)
+  w("")
+  w("### Por que ele existe")
+  w("")
   w(string.format(
-    "Este é o **projeto %s — `%s`**, o %s de **%s** repositórios de um",
+    "Este é o **projeto %s — `%s`**, o %s de **%s projetos** de um portfólio",
     id, p.nome, ordinal(posicao(id)), numero(#ids)))
-  w("portfólio cuja finalidade é demonstrar domínio do **maior número possível")
+  w("cuja finalidade é demonstrar domínio do **maior número possível de")
   w(string.format(
-    "de linguagens de programação** — hoje **%d linguagens distintas**, e cada",
+    "linguagens de programação** — hoje **%d linguagens distintas**, e cada",
     n_distintas))
   w("uma **verificada por execução**, não por aparecer numa lista.")
+  w("")
+  w(string.format(
+    "São %s projetos em **%s repositórios**: o %s é o **índice**, que guarda o",
+    numero(#ids), numero(#ids + 1), ordinal(#ids + 1)))
+  w("plano, o ambiente e a contagem do conjunto — e não é um projeto.")
   w("")
   w("O que isso quer dizer, concretamente: nenhuma linguagem entra na contagem")
   w("por ter um arquivo no repositório. Ela entra quando existe uma suíte que a")
