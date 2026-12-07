@@ -302,6 +302,50 @@ LUAFIM
   fi
 fi
 
+# ---------------------------------------------------------- indice.lua
+# A tabela de projetos do README do indice TAMBEM e gerada, e por um motivo
+# medido: a versao escrita a mao errava a contagem de CINCO dos catorze
+# projetos -- sempre para menos -- e tinha um `|` solto dentro de uma celula,
+# que fazia o GitHub renderizar DEZ linhas em vez de catorze. O defeito estava
+# publicado e ninguem tinha olhado o resultado.
+if [ -n "${LUA:-}" ]; then
+  echo
+  echo "lua/indice.lua -- a tabela de projetos do README do indice"
+  echo
+
+  "$LUA" lua/indice.lua lua/registro.lua >/dev/null 2>&1
+  igual "gera a tabela" "0" "$?"
+
+  # A contagem da tabela tem de ser a MESMA do cobertura.lua. Se as duas
+  # ferramentas lerem o mesmo registro e discordarem, uma delas conta errado.
+  t=$("$LUA" lua/indice.lua lua/registro.lua 2>/dev/null       | grep -oE '[0-9]+ de [0-9]+ itens' | head -1)
+  c=$("$LUA" lua/cobertura.lua lua/registro.lua 2>/dev/null       | grep -oE 'TOTAL +[0-9]+/[0-9]+' | grep -oE '[0-9]+/[0-9]+')
+  igual "a contagem bate com o cobertura.lua"         "$(echo "$c" | tr '/' ' ' | awk '{print $1" de "$2" itens"}')" "$t"
+
+  "$LUA" lua/indice.lua build/sem_campos.lua >/dev/null 2>&1
+  igual "RECUSA registro sem 'em_poucas_palavras'" "66" "$?"
+
+  # Um arquivo sem os marcadores tem de ser recusado com codigo proprio, e nao
+  # emendar a tabela em lugar nenhum: gravar no fim de um README seria pior
+  # que falhar.
+  printf 'x
+' > build/sem_marcas.md
+  "$LUA" lua/indice.lua lua/registro.lua --confere build/sem_marcas.md     >/dev/null 2>&1
+  igual "RECUSA arquivo sem os marcadores" "67" "$?"
+
+  if [ -f ../poliglota/README.md ]; then
+    if "$LUA" lua/indice.lua lua/registro.lua --confere          ../poliglota/README.md >build/ix.txt 2>&1
+    then
+      ok "a tabela do indice esta em dia com o registro"
+    else
+      bad "a tabela do indice descolou do registro"
+      head -4 build/ix.txt | sed 's/^/        /'
+    fi
+  else
+    ok "(o repo do indice nao esta visivel; o --confere roda no clone completo)"
+  fi
+fi
+
 # ------------------------------------------------------------------- raku
 if [[ " ${FERRAMENTAS[*]} " == *" raku "* ]]; then
   echo
